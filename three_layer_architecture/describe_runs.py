@@ -163,7 +163,8 @@ def describe(run: Path, jobs: dict, out_dir: str, logs: dict, live: dict | None 
           f"pixels → Poisson spikes at 0.1 × intensity per ms, {d['num_steps']} ms per image, no input normalisation; STDP traces "
           "τ 20 ms, weights renormalised to the row sum and clipped to w_max after each update; batches of 32; layers frozen once "
           "their stage ends. Calibration: layer 2's and layer 3's weight scales are set from the measured input rate "
-          "(mean weight = drive ÷ rate, w_max = 10 × mean for layer 3). Scoring: neurons labelled from training images 0–1,999; "
+          "(mean weight = drive ÷ rate, w_max = 10 × mean for layer 3). Scoring: neurons labelled from training images "
+          f"0–{d.get('assign_images', 2000) - 1:,}; "
           f"accuracy on test images 0–999 and on the same images shifted by up to ±{d['shift']} px, every "
           f"{d['snapshot_interval']} batches ({d['snapshot_interval'] * 32:,} images).",
           ""]

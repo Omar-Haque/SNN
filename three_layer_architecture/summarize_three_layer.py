@@ -70,7 +70,7 @@ def main():
     for a, ttl in ((ax, "Layer 3, held-out"), (bx, "Layer 3, shifted ±2 px")):
         a.set_title(ttl, loc="left", fontweight="bold"); a.set_xlabel("layer-3 training images"); a.grid(True, ls="--", alpha=0.5)
     ax.axhline(85.6, color="gray", ls=":", lw=1, label="single layer, epochs 4–6 (85.6)"); bx.axhline(60.6, color="gray", ls=":", lw=1, label="single layer (60.6)")
-    ax.set_ylabel("Accuracy (%)"); ax.legend(fontsize=7, loc="lower right"); bx.legend(fontsize=7, loc="lower right")
+    ax.set_ylabel("Accuracy (%)"); ax.set_ylim(0, 100); ax.legend(fontsize=7, loc="lower right"); bx.legend(fontsize=7, loc="lower right")
     fig.tight_layout(); fig.savefig(root / f"{prefix}S1_accuracy_overlay.png", dpi=150); plt.close(fig)
     print("wrote", root / f"{prefix}summary.csv", f"and {prefix}S1_accuracy_overlay.png")
 

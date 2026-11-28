@@ -180,7 +180,7 @@ def make_run_figures(run_dir):
     if 'accuracy_shifted' in d and np.isfinite(d['accuracy_shifted']).any():   # multi_layer.py: the shifted test set
         ax.plot(pts, d['accuracy_shifted'], color='purple', linewidth=1.6, linestyle='--', label=f"{'stage B, ' if off else ''}same 1k test images, shifted by up to ±{cfg.get('shift', 2)} px")
     _vlines(ax, cfg, spike_time)
-    ax.set_xlabel(xlab); ax.set_ylabel('Accuracy (%)'); ax.grid(True, linestyle='--', alpha=0.5)
+    ax.set_xlabel(xlab); ax.set_ylabel('Accuracy (%)'); ax.set_ylim(0, 100); ax.grid(True, linestyle='--', alpha=0.5)   # fixed 0-100 axis
     _titles(ax, 'Held-out accuracy', cfg); ax.legend(loc='lower right', fontsize=9)
     _footer(fig, cfg); fig.tight_layout(rect=(0, 0.025, 1, 1)); fig.savefig(run_dir / 'F1_accuracy.png', dpi=150); plt.close(fig)
 
@@ -189,7 +189,7 @@ def make_run_figures(run_dir):
     ax.plot(pts, d['reservoir_count'], color='black', linewidth=2, label=f"untrained neurons (top-{cfg.get('top_k', 100)} share < 0.35; capped for sparse inputs)")
     if 'reservoir_init' in d: ax.plot(pts, d['reservoir_init'], color='black', linewidth=1.5, linestyle='--', label='rows that have not moved from their initialisation (cosine > 0.95)')
     ax.set_ylabel('Untrained neurons (reservoir)'); ax.set_xlabel(xlab); ax.grid(True, linestyle='--', alpha=0.5)
-    ax2 = ax.twinx(); ax2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5, label='held-out accuracy'); ax2.set_ylabel('Accuracy (%)', color='blue')
+    ax2 = ax.twinx(); ax2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5, label='held-out accuracy'); ax2.set_ylabel('Accuracy (%)', color='blue'); ax2.set_ylim(0, 100)
     _vlines(ax, cfg, spike_time)
     h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels(); ax.legend(h1 + h2, l1 + l2, loc='center left', fontsize=9)
     _titles(ax, 'Untrained neurons (reservoir)', cfg)
@@ -199,7 +199,7 @@ def make_run_figures(run_dir):
     fig, ax = plt.subplots(figsize=(10, 5.5))
     ax.plot(pts, d['hijack_index'], color='purple', linewidth=2, label='share of weight change carried by the 20 biggest movers')
     ax.set_ylim(0, 1); ax.set_ylabel('Hijacker index'); ax.set_xlabel(xlab); ax.grid(True, linestyle='--', alpha=0.5)
-    ax2 = ax.twinx(); ax2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5, label='held-out accuracy'); ax2.set_ylabel('Accuracy (%)', color='blue')
+    ax2 = ax.twinx(); ax2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5, label='held-out accuracy'); ax2.set_ylabel('Accuracy (%)', color='blue'); ax2.set_ylim(0, 100)
     _vlines(ax, cfg, spike_time)
     h1, l1 = ax.get_legend_handles_labels(); h2, l2 = ax2.get_legend_handles_labels(); ax.legend(h1 + h2, l1 + l2, loc='center right', fontsize=9)
     _titles(ax, 'Hijacker index', cfg)
@@ -216,14 +216,14 @@ def make_run_figures(run_dir):
     ax.plot(pts, min_age / 1000, color='salmon', linewidth=1.2, label=f'youngest of the top-{TOP_WINNERS}')
     ax.axhline(YOUNG_AGE / 1000, color='gray', linewidth=0.8, linestyle='--', label=f'"young" = recruited < {_k(YOUNG_AGE)} ago')
     ax.set_ylabel('Age of top winners (k examples)'); ax.grid(True, linestyle='--', alpha=0.5)
-    ax2 = ax.twinx(); ax2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5); ax2.set_ylabel('Accuracy (%)', color='blue')
+    ax2 = ax.twinx(); ax2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5); ax2.set_ylabel('Accuracy (%)', color='blue'); ax2.set_ylim(0, 100)
     _vlines(ax, cfg, spike_time); ax.legend(loc='upper left', fontsize=8)
     _titles(ax, 'Age of the five most active neurons in each window', cfg)
     bx.plot(pts, young_share, color='darkorange', linewidth=2, label=f'% of window spikes from neurons recruited < {_k(YOUNG_AGE)} ago')
     bx.plot(pts, untrained_share, color='gray', linewidth=1.5, label='% of window spikes from untrained neurons')
     bx.set_title("Where each window's spikes come from", loc='left', fontsize=12, fontweight='bold')
     bx.set_ylabel('% of spikes in window'); bx.set_xlabel(xlab); bx.grid(True, linestyle='--', alpha=0.5); bx.set_ylim(0, 100)
-    bx2 = bx.twinx(); bx2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5); bx2.set_ylabel('Accuracy (%)', color='blue')
+    bx2 = bx.twinx(); bx2.plot(pts, acc, color='blue', alpha=0.35, linewidth=1.5); bx2.set_ylabel('Accuracy (%)', color='blue'); bx2.set_ylim(0, 100)
     _vlines(bx, cfg, spike_time); bx.legend(loc='upper right', fontsize=8)
     _footer(fig, cfg); fig.tight_layout(rect=(0, 0.025, 1, 1)); fig.savefig(run_dir / 'F4_winner_age.png', dpi=150); plt.close(fig)
 
@@ -436,12 +436,14 @@ def make_run_figures(run_dir):
         lab = d['assignments_snap'][-1] if len(d.get('assignments_snap', [])) else np.full(n_, -1)
         key = np.where(lab < 0, 10, lab)
         order = np.lexsort((-cnt, key))
+        if n_ > 400:   # large output layers: the 40 most active neurons of each digit (unlabelled ones left out)
+            order = np.concatenate([order[key[order] == g][:40] for g in range(10)]); n_ = len(order)
         cols = 20; rows = int(np.ceil(n_ / cols))
         fig, axes = plt.subplots(rows, cols, figsize=(cols * 0.72, rows * 0.8 + 0.9))
         for i, ax in enumerate(np.atleast_1d(axes).ravel()):
             ax.axis('off')
             if i >= n_: continue
-            j = order[i]
+            j = order[i]   # noqa
             img = sta[j].reshape(28, 28) if cnt[j] > 0 else np.zeros((28, 28), np.float32)
             ax.imshow(img, cmap='gray', vmin=0, vmax=max(float(img.max()), 1e-6))
             ax.set_title(f"{lab[j]}" if lab[j] >= 0 else "–", fontsize=6, pad=1)

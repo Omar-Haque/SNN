@@ -29,6 +29,8 @@ def label(cfg):
     lab += " wta" if cfg.get("l1_wta") or cfg.get("l2_wta") else ""
     lab += f" inh{cfg['inhibition_arg']:g}" if cfg.get("inhibition_arg", 200.0) != 200.0 else ""
     lab += f" k{cfg['l2_k']}" if cfg.get("l2_k") else ""
+    lab += " ea" if cfg.get("l2_explain") else ""
+    lab += f" lat{cfg['l2_lat_lr']:g}" + (f"p{cfg['l2_lat_target']:g}" if cfg.get("l2_lat_target", 0.0125) != 0.0125 else "") if cfg.get("l2_lat_lr") else ""
     lab += f" ep{cfg['num_epochs']}" if cfg.get("num_epochs", 2) != 2 else ""
     lab += " FMNIST" if cfg.get("dataset") == "fmnist" else ""
     lab += " inorm" if cfg.get("input_norm") else ""
@@ -68,13 +70,13 @@ def main():
     for r in rows:
         ax.plot(r["_pts"], r["_acc"], color=color[r["variant"]], linewidth=1.6, label=f"{r['variant']} (s{r['seed']})")
         ax.plot(r["_pts"], r["_sh"], color=color[r["variant"]], linewidth=1.2, linestyle="--")
-    ax.set_xlabel("Layer-2 training examples"); ax.set_ylabel("Accuracy (%)  solid = held-out, dashed = shifted test set"); ax.grid(True, linestyle="--", alpha=0.5)
+    ax.set_xlabel("Layer-2 training examples"); ax.set_ylabel("Accuracy (%)  solid = held-out, dashed = shifted test set"); ax.set_ylim(0, 100); ax.grid(True, linestyle="--", alpha=0.5)
     ax.set_title("Held-out and shifted accuracy, every run", loc="left", fontweight="bold"); ax.legend(fontsize=7, ncol=2, loc="lower right")
     fig.tight_layout(); fig.savefig(root / "S1_accuracy_overlay.png", dpi=150); plt.close(fig)
     fig, ax = plt.subplots(figsize=(6.5, 6))
     for r in rows:
         ax.scatter(r["final_acc"], r["final_shifted"], color=color[r["variant"]], s=60, zorder=3); ax.annotate(f"{r['variant']} s{r['seed']}", (r["final_acc"], r["final_shifted"]), fontsize=7, xytext=(4, 3), textcoords="offset points")
-    lo = min(min(r["final_acc"], r["final_shifted"]) for r in rows) - 5; ax.plot([lo, 100], [lo, 100], color="gray", linewidth=0.8)
+    lo = 0; ax.plot([lo, 100], [lo, 100], color="gray", linewidth=0.8)
     ax.set_xlim(lo, 100); ax.set_ylim(lo, 100); ax.set_xlabel("Final held-out accuracy (%)"); ax.set_ylabel("Final accuracy on the shifted test set (%)"); ax.grid(True, linestyle="--", alpha=0.5)
     ax.set_title("Translation tolerance: distance below the diagonal = accuracy lost to a ±2 px shift", loc="left", fontweight="bold", fontsize=10)
     fig.tight_layout(); fig.savefig(root / "S2_shift_tolerance.png", dpi=150); plt.close(fig)

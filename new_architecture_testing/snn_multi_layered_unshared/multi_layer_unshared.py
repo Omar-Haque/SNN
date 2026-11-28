@@ -1041,6 +1041,8 @@ def main() -> None:
                    "co-activation (fraction of images on which two neurons both fired), minus lat-target^2. 0 = fixed inhibition (default)")
     p.add_argument("--l2-lat-target", type=float, default=0.0125, help="target fraction of layer-2 neurons firing per image (5/400)")
     p.add_argument("--l2-lat-max", type=float, default=200.0, help="ceiling of the learned inhibition (mV)")
+    p.add_argument("--assign-images", type=int, default=2000, help="training images (0..n-1) used to label the output neurons at every "
+                   "snapshot (default 2,000; a large output layer needs more, or most of its neurons never see a labelling image)")
     p.add_argument("--l2-k", type=int, default=None, help="k winners per image in layer 2: the first k neurons to reach threshold share "
                    "the image and fire freely (no inhibition among them, none at all until there are k); every other neuron is "
                    "silenced. Replaces --l2-wta's one-spike-per-millisecond rule. Default: off (baseline behaviour)")
@@ -1079,7 +1081,7 @@ def main() -> None:
         assign_bs = eval_bs = 128; args.epochs, args.steps, args.snapshot_interval = 1, 25, 5
         args.l1_examples, args.l1_snapshot = 32 * 14, 2; n_shift = 64
     else:
-        train_subset = train_ds; assign_subset = Subset(train_ds, range(0, 2000)); eval_subset = Subset(test_ds, range(0, 1000))
+        train_subset = train_ds; assign_subset = Subset(train_ds, range(0, args.assign_images)); eval_subset = Subset(test_ds, range(0, 1000))   # NEW: --assign-images
         assign_bs = eval_bs = 512; n_shift = 1000
     # Loaders. train_loader feeds stage B; l1_loader feeds stage A and the calibration, shuffled with a different seed (seed +
     # 1000) so the two stages see the images in different orders. assign/eval: train 0-1999 and test 0-999 in a fixed order
@@ -1127,6 +1129,7 @@ def main() -> None:
     if args.l2_wta: run_name += "_l2wta"
     if args.inhibition != 200.0: run_name += f"_inh{args.inhibition:g}"       # layer-2 lateral inhibition (mV)
     if args.l2_k: run_name += f"_k{args.l2_k}"                                 # k winners per image
+    if args.assign_images != 2000: run_name += f"_lab{args.assign_images / 1000:g}k"   # labelling images
     if args.l2_explain: run_name += "_ea"                                       # explaining away
     if args.l2_lat_lr: run_name += f"_lat{args.l2_lat_lr:g}" + (f"p{args.l2_lat_target:g}" if args.l2_lat_target != 0.0125 else "")   # learned inhibition
     if args.l2_drive != 1.2 and not args.no_l1: run_name += f"_drv{args.l2_drive:g}"
@@ -1148,7 +1151,7 @@ def main() -> None:
            "l1_inhibition": args.l1_inhibition, "l1_stdp_reduce": args.l1_stdp_reduce, "l1_examples": args.l1_examples, "l1_snapshot": args.l1_snapshot,
            "l1_stop_stationary": bool(args.l1_stop_stationary), "l2_inputs": n_in, "l2_norm": l2_norm, "l2_wmax": l2_wmax, "shift": args.shift}
     cfg["dataset"] = args.dataset; cfg["input_norm"] = bool(args.input_norm)
-    cfg["l2_k"] = args.l2_k
+    cfg["l2_k"] = args.l2_k; cfg["assign_images"] = args.assign_images
     cfg["l2_explain"] = bool(args.l2_explain); cfg["l2_lat_lr"] = args.l2_lat_lr; cfg["l2_lat_target"] = args.l2_lat_target; cfg["l2_lat_max"] = args.l2_lat_max
     print("config:", json.dumps(cfg))
     # stage A (skipped for --no-l1)

@@ -1,17 +1,18 @@
 #!/usr/bin/env bash
-# results_for_cnn_replication, batch 2 (2026-11-28), two-layer part (the three-layer part: unity/submit_three_layer.sh; both
-# write to the same folder). Batch 1 found that k = 2-3 winners per image in layer 2 gives 89.2 / 88.7 % (baseline 85.3, one
-# seed) but no part-like features: every neuron still learns a whole digit. This batch (1) replicates k = 2 / 3 on seeds 1-2,
-# (2) tries k = 2 / 3 on Fashion-MNIST with input normalisation, and (3) tests two mechanisms aimed at parts in layer 2:
-# explaining away (new --l2-explain, with k winners) and learned lateral inhibition (new --l2-lat-lr). Runs go to
-# new_architecture_testing/snn_multi_layered_unshared/results_for_cnn_replication/02_batch2_parts_and_k_6ep_20261128/ (its
-# README.md lists the questions). Batch 1's version of this script: git show 22255be:unity/submit_multi_layer.sh
+# results_for_cnn_replication, batch 3 (2026-11-28), two-layer part (three-layer part: unity/submit_three_layer.sh; both write
+# to the same folder). The linear probe (batch 2) showed that layer 1's spike counts hold far more digit information (96.6 %
+# read linearly) than the 400-neuron top layer keeps (89-90 %): the top layer's few hundred whole-digit prototypes are the
+# bottleneck. This batch gives the top layer 1,600 and 6,400 neurons on the best settings (MNIST: k = 2; Fashion-MNIST with input
+# normalisation: k = 3), with 20,000 labelling images (a large layer needs more than 2,000) and snapshots every 900 batches
+# (labelling is the expensive part), plus 400-neuron controls with the same labelling. Runs go to
+# new_architecture_testing/snn_multi_layered_unshared/results_for_cnn_replication/03_batch3_more_top_neurons_15-20ep_20261128/
+# (its README.md lists the questions). Batch 2's version of this script: git show 72e6026:unity/submit_multi_layer.sh
 #
 #   bash unity/submit_multi_layer.sh smoke              # ON YOUR OWN COMPUTER, no queue: each job's exact configuration on
 #                                                       # tiny settings, one after another -> pass / fail per job
-#   bash unity/submit_multi_layer.sh smoke c2_ea3       # ... only the jobs named
-#   bash unity/submit_multi_layer.sh                    # the 18 jobs on Unity
-#   bash unity/submit_multi_layer.sh c2_ea3 c2_k2s1     # only the jobs named (e.g. to resubmit failed ones)
+#   bash unity/submit_multi_layer.sh smoke c3_n1600     # ... only the jobs named
+#   bash unity/submit_multi_layer.sh                    # the 10 jobs on Unity
+#   bash unity/submit_multi_layer.sh c3_n6400 c3_f6400  # only the jobs named (e.g. to resubmit failed ones)
 #
 # Fashion-MNIST is downloaded to <repo>/data/FashionMNIST on first use. Unity compute nodes may have no internet, so in Unity
 # mode this script downloads it first, here on the login node (with the snn environment active), before submitting.
@@ -20,7 +21,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."                         # repo root
 S=new_architecture_testing/snn_multi_layered_unshared/multi_layer_unshared.py
 SDIR=$(dirname "$S")
-OUT=results_for_cnn_replication/02_batch2_parts_and_k_6ep_20261128
+OUT=results_for_cnn_replication/03_batch3_more_top_neurons_15-20ep_20261128
 
 PY=${PYTHON:-python}
 command -v "$PY" >/dev/null 2>&1 || PY=python3
@@ -45,7 +46,10 @@ if [ ! -f data/FashionMNIST/raw/t10k-labels-idx1-ubyte ]; then
     fi
 fi
 
-COMMON="--theta-tau 30000 --epochs 6 --snapshot-interval 200 --results-dir $OUT"   # MNIST, no input normalisation (as batch 6)
+COMMON="--theta-tau 30000 --snapshot-interval 900 --assign-images 20000 --results-dir $OUT"   # 20k labelling images, snapshots every 900 batches
+# epochs: 15 for 400 and 1,600 neurons, 20 for 6,400 (Diehl & Cook: 3 / 7 / 15 passes for 400 / 1,600 / 6,400; each neuron of a
+# large layer wins few images per epoch). The controls get the same 15 epochs, so every size is compared at equal training.
+E15="--epochs 15"; E20="--epochs 20"
 SINGLE="--no-l1 --l2-wta"                                                       # batch 2's single-layer reference
 BEST="--stride 2 --l1-readout-inhibition 8 --l1-wta --l2-wta --l2-drive 0.36 --l2-lr-mult 10"   # batch 6's best two-layer network
 WANT=" $* "; DONE=" "; PASSED=" "; FAILED=" "
@@ -54,7 +58,8 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
     if [ -n "${WANT// /}" ] && [[ "$WANT" != *" $name "* ]]; then return; fi
     DONE="$DONE$name "
     if [ "$MODE" = unity ]; then
-        sbatch -t "$t" -J "$name" unity/run.sbatch $S "$@"
+        local qos=""; [[ "$t" == *-* ]] && qos="--qos=long"   # a time with days (D-HH:MM:SS) needs Unity's long QoS (> 2 days)
+        sbatch -t "$t" $qos -J "$name" unity/run.sbatch $S "$@"
         return
     fi
     local log="$LOGS/$name.log" t0=$SECONDS
@@ -66,31 +71,21 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
         echo "FAILED after $((SECONDS - t0)) s -- last lines of $log:"; tail -n 15 "$log" | sed 's/^/    /'; FAILED="$FAILED$name "
     fi
 }
-T=06:00:00                                      # batch 1: 1.9-3.4 h per job
-TE=10:00:00                                     # explaining away does extra work every millisecond
-# (1) replication on MNIST: batch 1 (seed 0) gave 85.3 (one winner), 89.2 (k = 2), 88.7 (k = 3); batch 6 seed 1: 87.3 (one winner)
-job c2_bs2    $T $COMMON $BEST --seed 2
-job c2_k2s1   $T $COMMON $BEST --l2-k 2 --seed 1
-job c2_k2s2   $T $COMMON $BEST --l2-k 2 --seed 2
-job c2_k3s1   $T $COMMON $BEST --l2-k 3 --seed 1
-job c2_k3s2   $T $COMMON $BEST --l2-k 3 --seed 2
-# (2) Fashion-MNIST with input normalisation: batch 8 gave 72.9 / 73.3 % with one winner (seeds 0 / 1)
-job c2_fk2    $T $COMMON $BEST --dataset fmnist --input-norm --l2-k 2 --seed 0
-job c2_fk2s1  $T $COMMON $BEST --dataset fmnist --input-norm --l2-k 2 --seed 1
-job c2_fk3    $T $COMMON $BEST --dataset fmnist --input-norm --l2-k 3 --seed 0
-job c2_fk3s1  $T $COMMON $BEST --dataset fmnist --input-norm --l2-k 3 --seed 1
-# (3a) explaining away: each winner claims the input its template covers; the next winner must match what is left
-job c2_ea2    $TE $COMMON $BEST --l2-k 2 --l2-explain --seed 0
-job c2_ea3    $TE $COMMON $BEST --l2-k 3 --l2-explain --seed 0
-job c2_ea5    $TE $COMMON $BEST --l2-k 5 --l2-explain --seed 0
-job c2_ea5s1  $TE $COMMON $BEST --l2-k 5 --l2-explain --seed 1
-job c2_ea10   $TE $COMMON $BEST --l2-k 10 --l2-explain --seed 0
-# (3b) learned lateral inhibition: neurons that fire on the same images come to inhibit each other (starting from soft inhibition,
-#      where ~7 neurons share each digit; batch 1's 20 mV run gave 85.5 %)
-job c2_lat5   $T $COMMON $BEST --inhibition 20 --l2-lat-lr 5 --seed 0
-job c2_lat20  $T $COMMON $BEST --inhibition 20 --l2-lat-lr 20 --seed 0
-job c2_l20i8  $T $COMMON $BEST --inhibition 8 --l2-lat-lr 20 --seed 0      # start softer: more co-firing to learn from
-job c2_l20p5  $T $COMMON $BEST --inhibition 20 --l2-lat-lr 20 --l2-lat-target 0.005 --seed 0   # sparser target: ~2 neurons per image
+# time limits: the top layer's STDP and inhibition grow with its size, and the runs are 15-20 epochs long
+T4=30:00:00; T16=3-00:00:00; T64=7-00:00:00                     # times with days go to the long QoS (see job())
+FM="--dataset fmnist --input-norm"
+# MNIST, k = 2 (batches 1-2: 89.0 % over three seeds with 400 neurons and 2,000 labelling images)
+job c3_n400   $T4  $COMMON $E15 $BEST --l2-k 2 --neurons 400 --seed 0          # control: same labelling as the large layers
+job c3_n1600  $T16 $COMMON $E15 $BEST --l2-k 2 --neurons 1600 --seed 0
+job c3_n16s1  $T16 $COMMON $E15 $BEST --l2-k 2 --neurons 1600 --seed 1
+job c3_n6400  $T64 $COMMON $E20 $BEST --l2-k 2 --neurons 6400 --seed 0
+job c3_n64s1  $T64 $COMMON $E20 $BEST --l2-k 2 --neurons 6400 --seed 1
+job c3_n16k3  $T16 $COMMON $E15 $BEST --l2-k 3 --neurons 1600 --seed 0         # k = 3 at 1,600
+job c3_n16w1  $T16 $COMMON $E15 $BEST --neurons 1600 --seed 0                  # one winner at 1,600: what size alone does
+# Fashion-MNIST with input normalisation, k = 3 (batch 2: 76.1 % over two seeds with 400 neurons)
+job c3_f400   $T4  $COMMON $E15 $BEST $FM --l2-k 3 --neurons 400 --seed 0      # control
+job c3_f1600  $T16 $COMMON $E15 $BEST $FM --l2-k 3 --neurons 1600 --seed 0
+job c3_f6400  $T64 $COMMON $E20 $BEST $FM --l2-k 3 --neurons 6400 --seed 0
 for n in $*; do [[ "$DONE" == *" $n "* ]] || echo "no job named $n in this batch"; done
 if [ "$MODE" = local ]; then
     echo; echo "passed:${PASSED% }"; echo "failed:${FAILED% }"

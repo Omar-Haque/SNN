@@ -458,6 +458,8 @@ def main() -> None:
     p.add_argument("--l3-inhibition", type=float, default=200.0); p.add_argument("--l3-drive", type=float, default=0.36)
     p.add_argument("--l3-lr-mult", type=float, default=10.0); p.add_argument("--l3-no-wta", dest="l3_wta", action="store_false")
     p.add_argument("--l3-skip", action="store_true", help="layer 3 reads layer 1's output as well as layer 2's (a skip connection)")
+    p.add_argument("--assign-images", type=int, default=2000, help="training images (0..n-1) used to label the output layer's neurons "
+                   "at every snapshot (default 2,000; a large layer 3 needs more)")
     p.add_argument("--l3-k", type=int, default=None, help="k winners per image in layer 3 (multi_layer_unshared's --l2-k rule): the first "
                    "k neurons to reach threshold share the image, everyone else is silenced. Default: off")
     # run
@@ -481,7 +483,7 @@ def main() -> None:
         bs_eval = 128; args.epochs, args.steps, args.snapshot_interval = 1, 25, 5
         args.l1_examples, args.l1_snapshot, args.l2_examples, args.l2_snapshot = 32 * 14, 2, 32 * 14, 2; n_shift = 64
     else:
-        train_subset = train_dataset; assign_subset = Subset(train_dataset, range(0, 2000)); eval_subset = Subset(test_dataset, range(0, 1000))
+        train_subset = train_dataset; assign_subset = Subset(train_dataset, range(0, args.assign_images)); eval_subset = Subset(test_dataset, range(0, 1000))   # NEW: --assign-images
         bs_eval = 512; n_shift = 1000
     train_loader = DataLoader(train_subset, batch_size=32, shuffle=True, generator=torch.Generator().manual_seed(args.seed))           # stage B
     l1_loader = DataLoader(train_subset, batch_size=32, shuffle=True, generator=torch.Generator().manual_seed(args.seed + 1000))     # stage A + calibrations
@@ -516,6 +518,7 @@ def main() -> None:
     if args.l3_drive != 0.36: run_name += f"_l3drv{args.l3_drive:g}"
     if args.l3_lr_mult != 10.0: run_name += f"_l3lr{args.l3_lr_mult:g}"
     if args.l3_k: run_name += f"_l3k{args.l3_k}"
+    if args.assign_images != 2000: run_name += f"_lab{args.assign_images / 1000:g}k"
     run_name += f"_ep{args.epochs}_seed{args.seed}"
     if args.tag: run_name += f"_{args.tag}"
     if args.smoke: run_name += "_SMOKE"
