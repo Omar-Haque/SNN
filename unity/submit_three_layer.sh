@@ -48,7 +48,7 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
     if [ -n "${WANT// /}" ] && [[ "$WANT" != *" $name "* ]]; then return; fi
     DONE="$DONE$name "
     if [ "$MODE" = unity ]; then
-        local qos=""; [[ "$t" == *-* ]] && qos="--qos=long"   # a time with days (D-HH:MM:SS) needs Unity's long QoS (> 2 days)
+        local qos=""; [[ "$t" == *-* ]] && qos="--qos=long"   # a time with days (D-HH:MM:SS) needs Unity's long QoS (> 2 days, at most 5 days)
         sbatch -t "$t" $qos -J "$name" unity/run.sbatch $S "$@"
         return
     fi
@@ -62,7 +62,7 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
         echo "FAILED after $((SECONDS - t0)) s -- last lines of $log:"; tail -n 15 "$log" | sed 's/^/    /'; FAILED="$FAILED$name "
     fi
 }
-T4=2-00:00:00; T16=4-00:00:00; T64=10-00:00:00   # batch 2: ~3.5 h for 6 epochs with 400 layer-3 neurons; times with days use the long QoS
+T4=2-00:00:00; T16=4-00:00:00; T64=5-00:00:00    # batch 2: ~3.5 h for 6 epochs with 400 layer-3 neurons; times with days use the long QoS
 B3K2="--l1-a2-inhibition 200 --l2-readout-inhibition 4 --l2-stride 1 --l3-k 2"   # the best three-layer network, k = 2 in layer 3
 job t3_n400     $T4  $COMMON $E15 $B3K2 --l3-neurons 400 --seed 0     # control: same labelling as the large layers
 job t3_n1600    $T16 $COMMON $E15 $B3K2 --l3-neurons 1600 --seed 0

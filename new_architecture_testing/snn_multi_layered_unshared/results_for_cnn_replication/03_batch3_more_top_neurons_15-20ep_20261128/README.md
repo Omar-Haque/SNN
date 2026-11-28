@@ -50,8 +50,8 @@ Two-layer: the best network (`--stride 2 --l1-readout-inhibition 8 --l1-wta --l2
 | `t3_n1600` / `t3_n16s1` | three layers | 1,600 | 2 | 0 / 1 | |
 | `t3_n6400` | three layers | 6,400 | 2 | 0 | |
 
-Time limits (two-layer / three-layer): 30 h / 2 days (400), 3 / 4 days (1,600), 7 / 10 days (6,400). Jobs over 2 days are
-submitted with Unity's long QoS (`--qos=long`, added automatically by the submit scripts for times written with days). The top
+Time limits (two-layer / three-layer): 30 h / 2 days (400), 3 / 4 days (1,600), 5 / 5 days (6,400; the long QoS's maximum).
+Jobs over 2 days are submitted with Unity's long QoS (`--qos=long`, added automatically by the submit scripts for times written with days). The top
 layer's learning and inhibition grow with its size, so the 6,400-neuron runs are the long ones; how long they take is part of
 what this batch finds out.
 

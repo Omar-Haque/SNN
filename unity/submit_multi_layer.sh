@@ -58,7 +58,7 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
     if [ -n "${WANT// /}" ] && [[ "$WANT" != *" $name "* ]]; then return; fi
     DONE="$DONE$name "
     if [ "$MODE" = unity ]; then
-        local qos=""; [[ "$t" == *-* ]] && qos="--qos=long"   # a time with days (D-HH:MM:SS) needs Unity's long QoS (> 2 days)
+        local qos=""; [[ "$t" == *-* ]] && qos="--qos=long"   # a time with days (D-HH:MM:SS) needs Unity's long QoS (> 2 days, at most 5 days)
         sbatch -t "$t" $qos -J "$name" unity/run.sbatch $S "$@"
         return
     fi
@@ -72,7 +72,7 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
     fi
 }
 # time limits: the top layer's STDP and inhibition grow with its size, and the runs are 15-20 epochs long
-T4=30:00:00; T16=3-00:00:00; T64=7-00:00:00                     # times with days go to the long QoS (see job())
+T4=30:00:00; T16=3-00:00:00; T64=5-00:00:00                     # times with days go to the long QoS (see job())
 FM="--dataset fmnist --input-norm"
 # MNIST, k = 2 (batches 1-2: 89.0 % over three seeds with 400 neurons and 2,000 labelling images)
 job c3_n400   $T4  $COMMON $E15 $BEST --l2-k 2 --neurons 400 --seed 0          # control: same labelling as the large layers
