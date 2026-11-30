@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
-# results_for_cnn_replication, batch 3 (2026-11-28), two-layer part (three-layer part: unity/submit_three_layer.sh; both write
-# to the same folder). The linear probe (batch 2) showed that layer 1's spike counts hold far more digit information (96.6 %
-# read linearly) than the 400-neuron top layer keeps (89-90 %): the top layer's few hundred whole-digit prototypes are the
-# bottleneck. This batch gives the top layer 1,600 and 6,400 neurons on the best settings (MNIST: k = 2; Fashion-MNIST with input
-# normalisation: k = 3), with 20,000 labelling images (a large layer needs more than 2,000) and snapshots every 900 batches
-# (labelling is the expensive part), plus 400-neuron controls with the same labelling. Runs go to
-# new_architecture_testing/snn_multi_layered_unshared/results_for_cnn_replication/03_batch3_more_top_neurons_15-20ep_20261128/
-# (its README.md lists the questions). Batch 2's version of this script: git show 72e6026:unity/submit_multi_layer.sh
+# results_for_cnn_replication, batch 4 (2026-11-30): the adaptive threshold's decay time constant (--theta-tau) in a large top
+# layer. Batch 3: a 1,600- or 6,400-neuron layer uses only ~700-1,050 of its neurons (the number used follows k, not size); the
+# rest never move from their random weights. The threshold is what should make room for them: with a slower decay a busy
+# neuron's threshold climbs further, with a faster one it stays low. Batch 3 used tau = 30,000 images (Diehl & Cook: ~20,000).
+# This batch sweeps tau from 3,000 to 1,500,000 images on the best large layers (1,600 neurons, k = 2 and k = 3), plus two
+# 6,400-neuron runs at slow decays. Runs go to
+# new_architecture_testing/snn_multi_layered_unshared/results_for_cnn_replication/04_batch4_threshold_decay_sweep_20261130/
+# (its README.md lists the questions). Batch 3's version of this script: git show 1a291b6:unity/submit_multi_layer.sh
 #
 #   bash unity/submit_multi_layer.sh smoke              # ON YOUR OWN COMPUTER, no queue: each job's exact configuration on
 #                                                       # tiny settings, one after another -> pass / fail per job
-#   bash unity/submit_multi_layer.sh smoke c3_n1600     # ... only the jobs named
-#   bash unity/submit_multi_layer.sh                    # the 10 jobs on Unity
-#   bash unity/submit_multi_layer.sh c3_n6400 c3_f6400  # only the jobs named (e.g. to resubmit failed ones)
+#   bash unity/submit_multi_layer.sh smoke c4a100k      # ... only the jobs named
+#   bash unity/submit_multi_layer.sh                    # the 16 jobs on Unity
+#   bash unity/submit_multi_layer.sh c4a3k c4b3k        # only the jobs named (e.g. to resubmit failed ones)
 #
 # Fashion-MNIST is downloaded to <repo>/data/FashionMNIST on first use. Unity compute nodes may have no internet, so in Unity
 # mode this script downloads it first, here on the login node (with the snn environment active), before submitting.
@@ -21,7 +21,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."                         # repo root
 S=new_architecture_testing/snn_multi_layered_unshared/multi_layer_unshared.py
 SDIR=$(dirname "$S")
-OUT=results_for_cnn_replication/03_batch3_more_top_neurons_15-20ep_20261128
+OUT=results_for_cnn_replication/04_batch4_threshold_decay_sweep_20261130
 
 PY=${PYTHON:-python}
 command -v "$PY" >/dev/null 2>&1 || PY=python3
@@ -46,7 +46,7 @@ if [ ! -f data/FashionMNIST/raw/t10k-labels-idx1-ubyte ]; then
     fi
 fi
 
-COMMON="--theta-tau 30000 --snapshot-interval 900 --assign-images 20000 --results-dir $OUT"   # 20k labelling images, snapshots every 900 batches
+COMMON="--snapshot-interval 900 --assign-images 20000 --results-dir $OUT"   # as batch 3; --theta-tau is set per job
 # epochs: 15 for 400 and 1,600 neurons, 20 for 6,400 (Diehl & Cook: 3 / 7 / 15 passes for 400 / 1,600 / 6,400; each neuron of a
 # large layer wins few images per epoch). The controls get the same 15 epochs, so every size is compared at equal training.
 E15="--epochs 15"; E20="--epochs 20"
@@ -71,21 +71,28 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
         echo "FAILED after $((SECONDS - t0)) s -- last lines of $log:"; tail -n 15 "$log" | sed 's/^/    /'; FAILED="$FAILED$name "
     fi
 }
-# time limits: the top layer's STDP and inhibition grow with its size, and the runs are 15-20 epochs long
-T4=30:00:00; T16=3-00:00:00; T64=5-00:00:00                     # times with days go to the long QoS (see job())
-FM="--dataset fmnist --input-norm"
-# MNIST, k = 2 (batches 1-2: 89.0 % over three seeds with 400 neurons and 2,000 labelling images)
-job c3_n400   $T4  $COMMON $E15 $BEST --l2-k 2 --neurons 400 --seed 0          # control: same labelling as the large layers
-job c3_n1600  $T16 $COMMON $E15 $BEST --l2-k 2 --neurons 1600 --seed 0
-job c3_n16s1  $T16 $COMMON $E15 $BEST --l2-k 2 --neurons 1600 --seed 1
-job c3_n6400  $T64 $COMMON $E20 $BEST --l2-k 2 --neurons 6400 --seed 0
-job c3_n64s1  $T64 $COMMON $E20 $BEST --l2-k 2 --neurons 6400 --seed 1
-job c3_n16k3  $T16 $COMMON $E15 $BEST --l2-k 3 --neurons 1600 --seed 0         # k = 3 at 1,600
-job c3_n16w1  $T16 $COMMON $E15 $BEST --neurons 1600 --seed 0                  # one winner at 1,600: what size alone does
-# Fashion-MNIST with input normalisation, k = 3 (batch 2: 76.1 % over two seeds with 400 neurons)
-job c3_f400   $T4  $COMMON $E15 $BEST $FM --l2-k 3 --neurons 400 --seed 0      # control
-job c3_f1600  $T16 $COMMON $E15 $BEST $FM --l2-k 3 --neurons 1600 --seed 0
-job c3_f6400  $T64 $COMMON $E20 $BEST $FM --l2-k 3 --neurons 6400 --seed 0
+# time limits: batch 3 took ~7-8 h for 1,600 neurons x 15 epochs and ~28-29 h for 6,400 x 20
+T16=30:00:00; T64=47:00:00                  # within 2 days: the ordinary gpu partition, no long QoS (shorter queue)
+# references (batch 3, tau = 30,000): 1,600 neurons k = 2: 91.5 / 91.7 % (seeds 0 / 1), ~720 neurons used; k = 3: 92.0 %, ~1,050 used
+# (a) 1,600 neurons, k = 2, 15 epochs: tau in images, from fast to slow decay
+job c4a3k     $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 3000 --seed 0
+job c4a10k    $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 10000 --seed 0
+job c4a60k    $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 60000 --seed 0
+job c4a100k   $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 100000 --seed 0
+job c4a200k   $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 200000 --seed 0
+job c4a500k   $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 500000 --seed 0
+job c4a1500k  $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 2 --theta-tau 1500000 --seed 0
+# (b) 1,600 neurons, k = 3, the same taus
+job c4b3k     $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 3000 --seed 0
+job c4b10k    $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 10000 --seed 0
+job c4b60k    $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 60000 --seed 0
+job c4b100k   $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 100000 --seed 0
+job c4b200k   $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 200000 --seed 0
+job c4b500k   $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 500000 --seed 0
+job c4b1500k  $T16 $COMMON $E15 $BEST --neurons 1600 --l2-k 3 --theta-tau 1500000 --seed 0
+# (c) 6,400 neurons, k = 2, 20 epochs, two slow decays (they take ~28 h, so they start now rather than after the sweep)
+job c4c200k   $T64 $COMMON $E20 $BEST --neurons 6400 --l2-k 2 --theta-tau 200000 --seed 0
+job c4c1500k  $T64 $COMMON $E20 $BEST --neurons 6400 --l2-k 2 --theta-tau 1500000 --seed 0
 for n in $*; do [[ "$DONE" == *" $n "* ]] || echo "no job named $n in this batch"; done
 if [ "$MODE" = local ]; then
     echo; echo "passed:${PASSED% }"; echo "failed:${FAILED% }"
