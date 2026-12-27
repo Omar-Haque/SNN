@@ -1,0 +1,20 @@
+# single_layer_improvements / results
+
+**Aim:** get the single-layer Diehl & Cook network (`../snn_normalized_replicate_results.py`) to **95 % on MNIST**, then go back
+to the multi-layer networks (`new_architecture_testing/`, `three_layer_architecture/`) with what it teaches.
+
+**Reference points**
+- Diehl & Cook (2015), scored on all 10,000 test images: 100 / 400 / 1,600 / 6,400 neurons → 82.9 / 87.0 / 91.9 / 95.0 %,
+  trained on 40,000 examples / 3 / 7 / 15 passes over the training set. 95 % took 6,400 neurons.
+- Ours so far (scored on 1,000 test images, ±0.8 points): best two-layer network 93.0 %
+  (`new_architecture_testing/snn_multi_layered_unshared/results_for_cnn_replication/04_batch4_threshold_decay_sweep_20261130/`).
+
+**How runs are scored** (every run folder's README.md lists its own settings and numbers)
+- Snapshots during training, learning off: neurons labelled from the first `--assign-images` training images, accuracy on
+  the first `--eval-images` test images (defaults 2,000 / 1,000).
+- Final test (`--final-test`), learning off: labels from all 60,000 training images, accuracy on all 10,000 test images,
+  as Diehl & Cook report it. At 95 % a 10,000-image score is good to about ±0.2 points; this is the number to compare.
+
+| batch | question | jobs | result |
+|---|---|---|---|
+| [01](01_batch1_1600_neurons_20261227/) | Where does our single layer stand at 1,600 neurons, trained like Diehl & Cook's (7 passes)? Does k = 2 help it as it helped the two-layer network? What limits it (hijacking diagnostics, unassigned neurons)? | 2 | pending |
