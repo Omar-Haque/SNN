@@ -40,6 +40,8 @@ _parser.add_argument("--results-dir", default=None, help="folder that receives t
 _parser.add_argument("--data-root", default=str(script_dir.parent / "data"), help="folder holding MNIST/raw (default: the repo's data/, wherever the script is run from)")
 _parser.add_argument("--max-batches", type=int, default=None, help="stop each epoch after this many batches (for checks)")
 _parser.add_argument("--k", type=int, default=None, help="k winners per image: no inhibition until k neurons have fired for an image, winners never inhibit each other, then every other neuron is silenced (default: off, as before)")
+_parser.add_argument("--theta-plus", type=float, default=None, help="theta_plus: theta rises theta_plus / 16 mV per spike (default: the 0.05 set in excitatory_neurons)")
+_parser.add_argument("--theta-tau", type=float, default=None, help="theta decay time constant in TRAINING IMAGES, e.g. 100000 (default: the 1e7 steps set in excitatory_neurons, ~914,000 images at batches of 32)")
 _parser.add_argument("--window-interval", type=int, default=100, help="batches per window of the hijacking diagnostics (100 = 3,200 images, as in hypo_1)")
 _parser.add_argument("--no-hijack-plots", action="store_true", help="skip the hijacking diagnostics and their figures")
 _parser.add_argument("--smoke", action="store_true", help="tiny check run: 1 epoch of 3 batches, 64-image snapshots, a 256-image final test, into results/smoke_tests")
@@ -1122,7 +1124,9 @@ if __name__ == '__main__':
     
     # NEW: this run's folder, results/<run name>/ (or inside --results-dir). The figures, run.json, model.npz and the run's
     # README.md go there: output_dir is the module-level folder that the plotting functions write to.
-    run_name: str = (f"single_n{ARGS.neurons}" + (f"_k{ARGS.k}" if ARGS.k else "") + f"_ep{ARGS.epochs}" + (f"_seed{ARGS.seed}" if ARGS.seed is not None else "")
+    run_name: str = (f"single_n{ARGS.neurons}" + (f"_k{ARGS.k}" if ARGS.k else "")
+                     + (f"_tp{ARGS.theta_plus:g}" if ARGS.theta_plus is not None else "")
+                     + (f"_tau{ARGS.theta_tau / 1000:g}k" if ARGS.theta_tau is not None else "") + f"_ep{ARGS.epochs}" + (f"_seed{ARGS.seed}" if ARGS.seed is not None else "")
                      + ("_SMOKE" if ARGS.smoke else "") + time.strftime("_%Y%m%d-%H%M%S"))
     output_dir = script_dir / (ARGS.results_dir or "results") / run_name
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -1132,6 +1136,11 @@ if __name__ == '__main__':
     model: DiehlAndCookNetwork = DiehlAndCookNetwork(ARGS.neurons).to(device)
     if ARGS.k:
         model.neurons.k_winners = int(ARGS.k)   # NEW (--k): k winners per image
+    if ARGS.theta_plus is not None:                  # NEW (--theta-plus)
+        model.neurons.theta_plus = float(ARGS.theta_plus)
+    if ARGS.theta_tau is not None:                   # NEW (--theta-tau, in images): theta decays once per step, and one step
+        tau_steps = ARGS.theta_tau * 350 / train_loader.batch_size   # advances a whole batch by 1 ms (350 steps per 32 images)
+        model.neurons.theta_decay = math.exp(-1.0 / tau_steps)
     model.train() # This probably doesn't make a difference.
     train(
         model=model,

@@ -17,4 +17,5 @@ to the multi-layer networks (`new_architecture_testing/`, `three_layer_architect
 
 | batch | question | jobs | result |
 |---|---|---|---|
-| [01](01_batch1_1600_neurons_20261227/) | Where does our single layer stand at 1,600 neurons, trained like Diehl & Cook's (7 passes)? Does k = 2 help it as it helped the two-layer network? What limits it (hijacking diagnostics, unassigned neurons)? | 2 | pending |
+| [01](01_batch1_1600_neurons_20261227/) | Where does our single layer stand at 1,600 neurons, trained like Diehl & Cook's (7 passes)? Does k = 2 help it as it helped the two-layer network? What limits it (hijacking diagnostics, unassigned neurons)? | 2 | **k = 2: 92.14 %** on the 10,000 test images (Diehl & Cook at 1,600 neurons: 91.9 %); k = 1: 83.15 %. Accuracy jumps when the last untrained neuron is recruited (k = 2 at 294k images: ~66 → ~90 %); k = 1 was still recruiting at the end. No neuron unassigned in either. |
+| [02](02_1600n_k1k2k3_longer_thetaplus0.5/) | Can recruitment finish sooner, and accuracy jump sooner? k = 1 for 9 epochs, k = 3, θ⁺ 0.5, each with the script's threshold decay and with τ = 100k images | 8 | pending |

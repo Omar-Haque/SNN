@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# single_layer_improvements, batch 1 (2026-12-27): the single-layer Diehl & Cook network
-# (single_layer_improvements/snn_normalized_replicate_results.py) at 1,600 neurons, as it stands and with 2 winners per image (--k 2). The aim of this line of work: 95 % on MNIST
-# with one layer, then back to the multi-layer networks. Diehl & Cook reached 91.9 % with 1,600 neurons after 7 passes over the
-# training set, and 95.0 % only with 6,400 after 15. k = 2 (the first 2 neurons to reach threshold share each image; no
-# inhibition until there are 2) gave the two-layer network its biggest gain. Both runs record the hijacking diagnostics
-# (windows of 3,200 images). Runs go to
-# single_layer_improvements/results/01_batch1_1600_neurons_20261227/ (its README.md lists the questions).
+# single_layer_improvements, batch 2 (2026-12-29): the single-layer Diehl & Cook network
+# (single_layer_improvements/snn_normalized_replicate_results.py) at 1,600 neurons. Batch 1: accuracy stays low while untrained
+# neurons are still being recruited (each new recruit hijacks its window) and jumps when the last one is in: k = 2 ran out at
+# 294k images and reached 92.14 % (Diehl & Cook: 91.9 %); k = 1 was still recruiting after 7 epochs (83.15 %). This batch
+# tries to finish recruitment sooner: k = 1 for longer (9 epochs), k = 3, and theta_plus 0.5 (the 400-neuron sweep of
+# new_architecture_testing/initial_testing reached 75 % ~10x sooner at 0.5 than at 0.05), each with the script's threshold
+# decay (tau = 1e7 steps, ~914,000 images) and with tau = 100,000 images (the two-layer optimum). 8 runs. Runs go to
+# single_layer_improvements/results/02_1600n_k1k2k3_longer_thetaplus0.5/ (its README.md lists the questions).
 #
 #   bash unity/submit_single_layer.sh smoke             # ON YOUR OWN COMPUTER, no queue: each job's exact configuration on
 #                                                       # tiny settings, one after another -> pass / fail per job
 #   bash unity/submit_single_layer.sh                   # the jobs on Unity
-#   bash unity/submit_single_layer.sh s1_n1600          # only the jobs named (e.g. to resubmit a failed one)
+#   bash unity/submit_single_layer.sh s2_k1 s2_k3p_t    # only the jobs named (e.g. to resubmit failed ones)
 #
 # MNIST must be in <repo>/data/MNIST/raw (unity/setup_env.sh puts it there). Unity compute nodes may have no internet, so this
 # script downloads it first, here on the login node (with the snn environment active), if it is missing.
@@ -19,7 +20,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."                         # repo root
 S=single_layer_improvements/snn_normalized_replicate_results.py
 SDIR=$(dirname "$S")
-OUT=results/01_batch1_1600_neurons_20261227
+OUT=results/02_1600n_k1k2k3_longer_thetaplus0.5
 
 PY=${PYTHON:-python}
 command -v "$PY" >/dev/null 2>&1 || PY=python3
@@ -71,10 +72,21 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
 # time limit: the 1,600-neuron two-layer runs took ~32 min per epoch; this layer is cheaper, but nodes differ by up to ~3x.
 # Within 2 days: the ordinary gpu partition, no long QoS (shorter queue). Job names stay <= 8 characters (squeue cuts them).
 T16=16:00:00
-# Diehl & Cook's 1,600-neuron network: 7 passes over the training set, 91.9 % on the 10,000 test images
-job s1_n1600  $T16 $COMMON --neurons 1600 --epochs 7 --seed 0
-# the same with 2 winners per image (two-layer study: 89.0 % over three seeds with k = 2 vs 85.9 % with one winner)
-job s1_k2     $T16 $COMMON --neurons 1600 --epochs 7 --k 2 --seed 0
+# Job names stay <= 8 characters (squeue cuts them): k = winners per image, p = theta_plus 0.5, _t = tau 100,000 images.
+# Batch 1 references (tau 1e7 steps, theta_plus 0.05, 7 epochs): k = 1 83.15 %, k = 2 92.14 %.
+TAU="--theta-tau 100000"
+# (1) k = 1, theta_plus 0.05, for longer: batch 1 ran out of time with 118 neurons untrained (predicted end of recruitment ~epoch 7.6)
+job s2_k1     $T16 $COMMON --neurons 1600 --epochs 9 --seed 0
+job s2_k1_t   $T16 $COMMON --neurons 1600 --epochs 9 --seed 0 $TAU
+# (2) k = 2, theta_plus 0.5
+job s2_k2p    $T16 $COMMON --neurons 1600 --epochs 7 --k 2 --theta-plus 0.5 --seed 0
+job s2_k2p_t  $T16 $COMMON --neurons 1600 --epochs 7 --k 2 --theta-plus 0.5 --seed 0 $TAU
+# (3) k = 3, theta_plus 0.05
+job s2_k3     $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --seed 0
+job s2_k3_t   $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --seed 0 $TAU
+# (4) k = 3, theta_plus 0.5
+job s2_k3p    $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --theta-plus 0.5 --seed 0
+job s2_k3p_t  $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --theta-plus 0.5 --seed 0 $TAU
 for n in $*; do [[ "$DONE" == *" $n "* ]] || echo "no job named $n in this batch"; done
 if [ "$MODE" = local ]; then
     echo; echo "passed:${PASSED% }"; echo "failed:${FAILED% }"
