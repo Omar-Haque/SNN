@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
-# single_layer_improvements, batch 2 (2026-12-29): the single-layer Diehl & Cook network
-# (single_layer_improvements/snn_normalized_replicate_results.py) at 1,600 neurons. Batch 1: accuracy stays low while untrained
-# neurons are still being recruited (each new recruit hijacks its window) and jumps when the last one is in: k = 2 ran out at
-# 294k images and reached 92.14 % (Diehl & Cook: 91.9 %); k = 1 was still recruiting after 7 epochs (83.15 %). This batch
-# tries to finish recruitment sooner: k = 1 for longer (9 epochs), k = 3, and theta_plus 0.5 (the 400-neuron sweep of
-# new_architecture_testing/initial_testing reached 75 % ~10x sooner at 0.5 than at 0.05), each with the script's threshold
-# decay (tau = 1e7 steps, ~914,000 images) and with tau = 100,000 images (the two-layer optimum). 8 runs. Runs go to
-# single_layer_improvements/results/02_1600n_k1k2k3_longer_thetaplus0.5/ (its README.md lists the questions).
+# single_layer_improvements, batch 3 (2027-01-01): the single-layer Diehl & Cook network
+# (single_layer_improvements/snn_normalized_replicate_results.py) at 6,400 neurons. Batch 2 (1,600 neurons): theta_plus 0.5
+# ends recruitment by ~80k images and every such run reaches 93.9-94.4 % (best: k = 2, theta_plus 0.5, the script's decay,
+# 94.40 %); after recruitment accuracy levels off, so 95 % needs more neurons (Diehl & Cook: 95.0 % with 6,400 after 15
+# passes). This batch scales the best setting to 6,400 neurons for 15 epochs and varies only the threshold decay: the
+# script's (~914k images), 400k images (the two-layer rule of thumb, tau ~ 110-125 x N/k images) and 100k (what worked at
+# 1,600, predicted too fast here). 3 runs. Runs go to single_layer_improvements/results/03_6400n_k2_thetaplus0.5_decay/
+# (its README.md lists the questions).
 #
 #   bash unity/submit_single_layer.sh smoke             # ON YOUR OWN COMPUTER, no queue: each job's exact configuration on
 #                                                       # tiny settings, one after another -> pass / fail per job
 #   bash unity/submit_single_layer.sh                   # the jobs on Unity
-#   bash unity/submit_single_layer.sh s2_k1 s2_k3p_t    # only the jobs named (e.g. to resubmit failed ones)
+#   bash unity/submit_single_layer.sh s3_64b            # only the jobs named (e.g. to resubmit a failed one)
 #
 # MNIST must be in <repo>/data/MNIST/raw (unity/setup_env.sh puts it there). Unity compute nodes may have no internet, so this
 # script downloads it first, here on the login node (with the snn environment active), if it is missing.
@@ -20,7 +20,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."                         # repo root
 S=single_layer_improvements/snn_normalized_replicate_results.py
 SDIR=$(dirname "$S")
-OUT=results/02_1600n_k1k2k3_longer_thetaplus0.5
+OUT=results/03_6400n_k2_thetaplus0.5_decay
 
 PY=${PYTHON:-python}
 command -v "$PY" >/dev/null 2>&1 || PY=python3
@@ -69,24 +69,15 @@ job() {   # job NAME TIME ARGS...: run / submit unless job names were given on t
         echo "FAILED after $((SECONDS - t0)) s -- last lines of $log:"; tail -n 15 "$log" | sed 's/^/    /'; FAILED="$FAILED$name "
     fi
 }
-# time limit: the 1,600-neuron two-layer runs took ~32 min per epoch; this layer is cheaper, but nodes differ by up to ~3x.
-# Within 2 days: the ordinary gpu partition, no long QoS (shorter queue). Job names stay <= 8 characters (squeue cuts them).
-T16=16:00:00
-# Job names stay <= 8 characters (squeue cuts them): k = winners per image, p = theta_plus 0.5, _t = tau 100,000 images.
-# Batch 1 references (tau 1e7 steps, theta_plus 0.05, 7 epochs): k = 1 83.15 %, k = 2 92.14 %.
-TAU="--theta-tau 100000"
-# (1) k = 1, theta_plus 0.05, for longer: batch 1 ran out of time with 118 neurons untrained (predicted end of recruitment ~epoch 7.6)
-job s2_k1     $T16 $COMMON --neurons 1600 --epochs 9 --seed 0
-job s2_k1_t   $T16 $COMMON --neurons 1600 --epochs 9 --seed 0 $TAU
-# (2) k = 2, theta_plus 0.5
-job s2_k2p    $T16 $COMMON --neurons 1600 --epochs 7 --k 2 --theta-plus 0.5 --seed 0
-job s2_k2p_t  $T16 $COMMON --neurons 1600 --epochs 7 --k 2 --theta-plus 0.5 --seed 0 $TAU
-# (3) k = 3, theta_plus 0.05
-job s2_k3     $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --seed 0
-job s2_k3_t   $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --seed 0 $TAU
-# (4) k = 3, theta_plus 0.5
-job s2_k3p    $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --theta-plus 0.5 --seed 0
-job s2_k3p_t  $T16 $COMMON --neurons 1600 --epochs 7 --k 3 --theta-plus 0.5 --seed 0 $TAU
+# time limit: at 1,600 neurons k = 2 took ~17 min per epoch; going from 1,600 to 6,400 top neurons made the two-layer runs ~3x
+# slower per epoch, so ~40-50 min per epoch, ~10-13 h for 15 epochs. Nodes differ by up to ~3x: 40 h keeps a margin and stays
+# within 2 days (the ordinary gpu partition, no long QoS). Job names stay <= 8 characters (squeue cuts them).
+T64=40:00:00
+# k = 2, theta_plus 0.5 (batch 2's best at 1,600 neurons: 94.40 %), 6,400 neurons, 15 epochs (Diehl & Cook's 6,400-neuron training)
+BEST64="--neurons 6400 --epochs 15 --k 2 --theta-plus 0.5 --seed 0"
+job s3_64a    $T64 $COMMON $BEST64                          # the script's decay (1e7 steps, ~914,000 images)
+job s3_64b    $T64 $COMMON $BEST64 --theta-tau 400000       # tau = 400k images: the two-layer rule for 6,400 neurons, k = 2
+job s3_64c    $T64 $COMMON $BEST64 --theta-tau 100000       # tau = 100k images: what worked at 1,600 neurons
 for n in $*; do [[ "$DONE" == *" $n "* ]] || echo "no job named $n in this batch"; done
 if [ "$MODE" = local ]; then
     echo; echo "passed:${PASSED% }"; echo "failed:${FAILED% }"

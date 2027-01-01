@@ -310,6 +310,30 @@ def visualize_learned_templates(model: DiehlAndCookNetwork) -> None:
     
     # Extract the current adaptive thresholds (theta) for all 400 neurons
     thetas: np.ndarray = model.neurons.theta.detach().cpu().numpy() # type: ignore
+
+    # NEW: above 1,600 neurons one subplot per neuron (6,400 for an 80 x 80 grid) takes matplotlib very long and much memory.
+    # There the templates are tiled into ONE image instead (each tile scaled to its own maximum, as imshow scales each subplot),
+    # and theta, which no longer fits as a title, is drawn as a second map with one cell per neuron in the same layout.
+    if model.num_neurons > 1600:
+        side = math.ceil(math.sqrt(model.num_neurons))
+        mosaic = np.full((side * 29 + 1, side * 29 + 1), np.nan)          # 28 x 28 tiles with a 1-pixel gap
+        for i in range(model.num_neurons):
+            r, c = divmod(i, side)
+            w = weight_images[i]
+            mosaic[1 + r * 29:1 + r * 29 + 28, 1 + c * 29:1 + c * 29 + 28] = w / max(float(w.max()), 1e-12)
+        theta_map = np.full(side * side, np.nan)
+        theta_map[:model.num_neurons] = thetas - model.neurons.theta_base
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(30, 17), gridspec_kw={"width_ratios": [1.0, 0.6]})
+        ax1.imshow(mosaic, cmap='hot', interpolation='nearest')
+        ax1.set_axis_off()
+        ax1.set_title(f"Synaptic weights of all {model.num_neurons} neurons (row by row; each tile scaled to its own maximum)", fontsize=18)
+        im = ax2.imshow(theta_map.reshape(side, side), cmap='viridis', interpolation='nearest')
+        ax2.set_xticks([]); ax2.set_yticks([])
+        ax2.set_title("θ above -52 mV, same layout (mV)", fontsize=18)
+        fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.02)
+        plt.savefig(output_dir / "theta_templates.png", dpi=130, bbox_inches="tight")
+        plt.close(fig)
+        return
     
     # Set up a 20x20 grid for matplotlib
     # Increased figsize and hspace to make room for the text titles
