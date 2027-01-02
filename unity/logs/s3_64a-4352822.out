@@ -1,0 +1,950 @@
+No conda package cache directories found outside your home directory. To
+prevent conda from filling up your home directory, you can create a new
+directory at `/work/pi_<your_pi_name>/$USER/.conda/pkgs` and reload the module. 
+No conda environment directories found outside your home directory. To prevent
+conda from filling up your home directory, you can create a new directory at
+`/work/pi_<your_pi_name>/$USER/.conda/envs` and reload the module. 
+Loading conda version miniforge3-24.7.1
+node gypsum-gpu118 | gpu: NVIDIA GeForce GTX 1080 Ti, 580.196.07 | start Fri Jan  1 23:30:27 UTC 2027
+Using CUDA.
+run folder: /home/csigrist_umass_edu/SNN/single_layer_improvements/results/03_6400n_k2_thetaplus0.5_decay/single_n6400_k2_tp0.5_ep15_seed0_20270101-233103
+Epoch 1 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 2095
+Evaluating network accuracy on test set...
+38.7
+Epoch 1 | Batch 0/1875 processed.
+Epoch 1 | Batch 100/1875 processed.
+Epoch 1 | Batch 200/1875 processed.
+Epoch 1 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 514
+Evaluating network accuracy on test set...
+59.8
+Epoch 1 | Batch 300/1875 processed.
+Epoch 1 | Batch 400/1875 processed.
+Epoch 1 | Batch 500/1875 processed.
+Epoch 1 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 420
+Evaluating network accuracy on test set...
+70.3
+Epoch 1 | Batch 600/1875 processed.
+Epoch 1 | Batch 700/1875 processed.
+Epoch 1 | Batch 800/1875 processed.
+Epoch 1 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 350
+Evaluating network accuracy on test set...
+73.0
+Epoch 1 | Batch 900/1875 processed.
+Epoch 1 | Batch 1000/1875 processed.
+Epoch 1 | Batch 1100/1875 processed.
+Epoch 1 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 256
+Evaluating network accuracy on test set...
+79.7
+Epoch 1 | Batch 1200/1875 processed.
+Epoch 1 | Batch 1300/1875 processed.
+Epoch 1 | Batch 1400/1875 processed.
+Epoch 1 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 181
+Evaluating network accuracy on test set...
+83.6
+Epoch 1 | Batch 1500/1875 processed.
+Epoch 1 | Batch 1600/1875 processed.
+Epoch 1 | Batch 1700/1875 processed.
+Epoch 1 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 155
+Evaluating network accuracy on test set...
+80.80000000000001
+Epoch 1 | Batch 1800/1875 processed.
+Epoch 1 finished in 42.0 min
+Epoch 2 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 167
+Evaluating network accuracy on test set...
+84.39999999999999
+Epoch 2 | Batch 0/1875 processed.
+Epoch 2 | Batch 100/1875 processed.
+Epoch 2 | Batch 200/1875 processed.
+Epoch 2 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 148
+Evaluating network accuracy on test set...
+85.1
+Epoch 2 | Batch 300/1875 processed.
+Epoch 2 | Batch 400/1875 processed.
+Epoch 2 | Batch 500/1875 processed.
+Epoch 2 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 133
+Evaluating network accuracy on test set...
+85.39999999999999
+Epoch 2 | Batch 600/1875 processed.
+Epoch 2 | Batch 700/1875 processed.
+Epoch 2 | Batch 800/1875 processed.
+Epoch 2 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 141
+Evaluating network accuracy on test set...
+86.0
+Epoch 2 | Batch 900/1875 processed.
+Epoch 2 | Batch 1000/1875 processed.
+Epoch 2 | Batch 1100/1875 processed.
+Epoch 2 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 101
+Evaluating network accuracy on test set...
+87.8
+Epoch 2 | Batch 1200/1875 processed.
+Epoch 2 | Batch 1300/1875 processed.
+Epoch 2 | Batch 1400/1875 processed.
+Epoch 2 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 113
+Evaluating network accuracy on test set...
+87.6
+Epoch 2 | Batch 1500/1875 processed.
+Epoch 2 | Batch 1600/1875 processed.
+Epoch 2 | Batch 1700/1875 processed.
+Epoch 2 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 109
+Evaluating network accuracy on test set...
+89.3
+Epoch 2 | Batch 1800/1875 processed.
+Epoch 2 finished in 42.2 min
+Epoch 3 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 117
+Evaluating network accuracy on test set...
+89.7
+Epoch 3 | Batch 0/1875 processed.
+Epoch 3 | Batch 100/1875 processed.
+Epoch 3 | Batch 200/1875 processed.
+Epoch 3 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 118
+Evaluating network accuracy on test set...
+90.4
+Epoch 3 | Batch 300/1875 processed.
+Epoch 3 | Batch 400/1875 processed.
+Epoch 3 | Batch 500/1875 processed.
+Epoch 3 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 107
+Evaluating network accuracy on test set...
+89.60000000000001
+Epoch 3 | Batch 600/1875 processed.
+Epoch 3 | Batch 700/1875 processed.
+Epoch 3 | Batch 800/1875 processed.
+Epoch 3 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 127
+Evaluating network accuracy on test set...
+90.0
+Epoch 3 | Batch 900/1875 processed.
+Epoch 3 | Batch 1000/1875 processed.
+Epoch 3 | Batch 1100/1875 processed.
+Epoch 3 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 106
+Evaluating network accuracy on test set...
+90.60000000000001
+Epoch 3 | Batch 1200/1875 processed.
+Epoch 3 | Batch 1300/1875 processed.
+Epoch 3 | Batch 1400/1875 processed.
+Epoch 3 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 100
+Evaluating network accuracy on test set...
+90.0
+Epoch 3 | Batch 1500/1875 processed.
+Epoch 3 | Batch 1600/1875 processed.
+Epoch 3 | Batch 1700/1875 processed.
+Epoch 3 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 106
+Evaluating network accuracy on test set...
+90.10000000000001
+Epoch 3 | Batch 1800/1875 processed.
+Epoch 3 finished in 42.3 min
+Epoch 4 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 89
+Evaluating network accuracy on test set...
+91.0
+Epoch 4 | Batch 0/1875 processed.
+Epoch 4 | Batch 100/1875 processed.
+Epoch 4 | Batch 200/1875 processed.
+Epoch 4 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 121
+Evaluating network accuracy on test set...
+90.0
+Epoch 4 | Batch 300/1875 processed.
+Epoch 4 | Batch 400/1875 processed.
+Epoch 4 | Batch 500/1875 processed.
+Epoch 4 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 92
+Evaluating network accuracy on test set...
+90.60000000000001
+Epoch 4 | Batch 600/1875 processed.
+Epoch 4 | Batch 700/1875 processed.
+Epoch 4 | Batch 800/1875 processed.
+Epoch 4 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 105
+Evaluating network accuracy on test set...
+91.5
+Epoch 4 | Batch 900/1875 processed.
+Epoch 4 | Batch 1000/1875 processed.
+Epoch 4 | Batch 1100/1875 processed.
+Epoch 4 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 96
+Evaluating network accuracy on test set...
+92.30000000000001
+Epoch 4 | Batch 1200/1875 processed.
+Epoch 4 | Batch 1300/1875 processed.
+Epoch 4 | Batch 1400/1875 processed.
+Epoch 4 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 90
+Evaluating network accuracy on test set...
+90.9
+Epoch 4 | Batch 1500/1875 processed.
+Epoch 4 | Batch 1600/1875 processed.
+Epoch 4 | Batch 1700/1875 processed.
+Epoch 4 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 106
+Evaluating network accuracy on test set...
+90.8
+Epoch 4 | Batch 1800/1875 processed.
+Epoch 4 finished in 42.3 min
+Epoch 5 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 90
+Evaluating network accuracy on test set...
+91.7
+Epoch 5 | Batch 0/1875 processed.
+Epoch 5 | Batch 100/1875 processed.
+Epoch 5 | Batch 200/1875 processed.
+Epoch 5 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 82
+Evaluating network accuracy on test set...
+92.0
+Epoch 5 | Batch 300/1875 processed.
+Epoch 5 | Batch 400/1875 processed.
+Epoch 5 | Batch 500/1875 processed.
+Epoch 5 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 82
+Evaluating network accuracy on test set...
+92.5
+Epoch 5 | Batch 600/1875 processed.
+Epoch 5 | Batch 700/1875 processed.
+Epoch 5 | Batch 800/1875 processed.
+Epoch 5 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 70
+Evaluating network accuracy on test set...
+91.5
+Epoch 5 | Batch 900/1875 processed.
+Epoch 5 | Batch 1000/1875 processed.
+Epoch 5 | Batch 1100/1875 processed.
+Epoch 5 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 93
+Evaluating network accuracy on test set...
+92.2
+Epoch 5 | Batch 1200/1875 processed.
+Epoch 5 | Batch 1300/1875 processed.
+Epoch 5 | Batch 1400/1875 processed.
+Epoch 5 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 87
+Evaluating network accuracy on test set...
+91.3
+Epoch 5 | Batch 1500/1875 processed.
+Epoch 5 | Batch 1600/1875 processed.
+Epoch 5 | Batch 1700/1875 processed.
+Epoch 5 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 86
+Evaluating network accuracy on test set...
+91.8
+Epoch 5 | Batch 1800/1875 processed.
+Epoch 5 finished in 42.3 min
+Epoch 6 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 83
+Evaluating network accuracy on test set...
+91.60000000000001
+Epoch 6 | Batch 0/1875 processed.
+Epoch 6 | Batch 100/1875 processed.
+Epoch 6 | Batch 200/1875 processed.
+Epoch 6 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 105
+Evaluating network accuracy on test set...
+91.60000000000001
+Epoch 6 | Batch 300/1875 processed.
+Epoch 6 | Batch 400/1875 processed.
+Epoch 6 | Batch 500/1875 processed.
+Epoch 6 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 95
+Evaluating network accuracy on test set...
+92.7
+Epoch 6 | Batch 600/1875 processed.
+Epoch 6 | Batch 700/1875 processed.
+Epoch 6 | Batch 800/1875 processed.
+Epoch 6 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 93
+Evaluating network accuracy on test set...
+92.9
+Epoch 6 | Batch 900/1875 processed.
+Epoch 6 | Batch 1000/1875 processed.
+Epoch 6 | Batch 1100/1875 processed.
+Epoch 6 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 104
+Evaluating network accuracy on test set...
+92.7
+Epoch 6 | Batch 1200/1875 processed.
+Epoch 6 | Batch 1300/1875 processed.
+Epoch 6 | Batch 1400/1875 processed.
+Epoch 6 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 98
+Evaluating network accuracy on test set...
+91.60000000000001
+Epoch 6 | Batch 1500/1875 processed.
+Epoch 6 | Batch 1600/1875 processed.
+Epoch 6 | Batch 1700/1875 processed.
+Epoch 6 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 99
+Evaluating network accuracy on test set...
+93.2
+Epoch 6 | Batch 1800/1875 processed.
+Epoch 6 finished in 42.3 min
+Epoch 7 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 99
+Evaluating network accuracy on test set...
+93.2
+Epoch 7 | Batch 0/1875 processed.
+Epoch 7 | Batch 100/1875 processed.
+Epoch 7 | Batch 200/1875 processed.
+Epoch 7 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 112
+Evaluating network accuracy on test set...
+91.9
+Epoch 7 | Batch 300/1875 processed.
+Epoch 7 | Batch 400/1875 processed.
+Epoch 7 | Batch 500/1875 processed.
+Epoch 7 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 103
+Evaluating network accuracy on test set...
+92.9
+Epoch 7 | Batch 600/1875 processed.
+Epoch 7 | Batch 700/1875 processed.
+Epoch 7 | Batch 800/1875 processed.
+Epoch 7 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 111
+Evaluating network accuracy on test set...
+92.7
+Epoch 7 | Batch 900/1875 processed.
+Epoch 7 | Batch 1000/1875 processed.
+Epoch 7 | Batch 1100/1875 processed.
+Epoch 7 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 95
+Evaluating network accuracy on test set...
+93.10000000000001
+Epoch 7 | Batch 1200/1875 processed.
+Epoch 7 | Batch 1300/1875 processed.
+Epoch 7 | Batch 1400/1875 processed.
+Epoch 7 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 88
+Evaluating network accuracy on test set...
+93.2
+Epoch 7 | Batch 1500/1875 processed.
+Epoch 7 | Batch 1600/1875 processed.
+Epoch 7 | Batch 1700/1875 processed.
+Epoch 7 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 87
+Evaluating network accuracy on test set...
+92.7
+Epoch 7 | Batch 1800/1875 processed.
+Epoch 7 finished in 42.4 min
+Epoch 8 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 84
+Evaluating network accuracy on test set...
+92.30000000000001
+Epoch 8 | Batch 0/1875 processed.
+Epoch 8 | Batch 100/1875 processed.
+Epoch 8 | Batch 200/1875 processed.
+Epoch 8 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 101
+Evaluating network accuracy on test set...
+93.30000000000001
+Epoch 8 | Batch 300/1875 processed.
+Epoch 8 | Batch 400/1875 processed.
+Epoch 8 | Batch 500/1875 processed.
+Epoch 8 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 92
+Evaluating network accuracy on test set...
+93.0
+Epoch 8 | Batch 600/1875 processed.
+Epoch 8 | Batch 700/1875 processed.
+Epoch 8 | Batch 800/1875 processed.
+Epoch 8 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 94
+Evaluating network accuracy on test set...
+92.10000000000001
+Epoch 8 | Batch 900/1875 processed.
+Epoch 8 | Batch 1000/1875 processed.
+Epoch 8 | Batch 1100/1875 processed.
+Epoch 8 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 101
+Evaluating network accuracy on test set...
+92.7
+Epoch 8 | Batch 1200/1875 processed.
+Epoch 8 | Batch 1300/1875 processed.
+Epoch 8 | Batch 1400/1875 processed.
+Epoch 8 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 99
+Evaluating network accuracy on test set...
+93.0
+Epoch 8 | Batch 1500/1875 processed.
+Epoch 8 | Batch 1600/1875 processed.
+Epoch 8 | Batch 1700/1875 processed.
+Epoch 8 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 86
+Evaluating network accuracy on test set...
+94.0
+Epoch 8 | Batch 1800/1875 processed.
+Epoch 8 finished in 42.3 min
+Epoch 9 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 79
+Evaluating network accuracy on test set...
+93.60000000000001
+Epoch 9 | Batch 0/1875 processed.
+Epoch 9 | Batch 100/1875 processed.
+Epoch 9 | Batch 200/1875 processed.
+Epoch 9 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 87
+Evaluating network accuracy on test set...
+93.2
+Epoch 9 | Batch 300/1875 processed.
+Epoch 9 | Batch 400/1875 processed.
+Epoch 9 | Batch 500/1875 processed.
+Epoch 9 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 72
+Evaluating network accuracy on test set...
+93.89999999999999
+Epoch 9 | Batch 600/1875 processed.
+Epoch 9 | Batch 700/1875 processed.
+Epoch 9 | Batch 800/1875 processed.
+Epoch 9 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 72
+Evaluating network accuracy on test set...
+93.30000000000001
+Epoch 9 | Batch 900/1875 processed.
+Epoch 9 | Batch 1000/1875 processed.
+Epoch 9 | Batch 1100/1875 processed.
+Epoch 9 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 77
+Evaluating network accuracy on test set...
+92.9
+Epoch 9 | Batch 1200/1875 processed.
+Epoch 9 | Batch 1300/1875 processed.
+Epoch 9 | Batch 1400/1875 processed.
+Epoch 9 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 79
+Evaluating network accuracy on test set...
+93.0
+Epoch 9 | Batch 1500/1875 processed.
+Epoch 9 | Batch 1600/1875 processed.
+Epoch 9 | Batch 1700/1875 processed.
+Epoch 9 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 63
+Evaluating network accuracy on test set...
+93.2
+Epoch 9 | Batch 1800/1875 processed.
+Epoch 9 finished in 42.4 min
+Epoch 10 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 68
+Evaluating network accuracy on test set...
+93.7
+Epoch 10 | Batch 0/1875 processed.
+Epoch 10 | Batch 100/1875 processed.
+Epoch 10 | Batch 200/1875 processed.
+Epoch 10 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 81
+Evaluating network accuracy on test set...
+92.9
+Epoch 10 | Batch 300/1875 processed.
+Epoch 10 | Batch 400/1875 processed.
+Epoch 10 | Batch 500/1875 processed.
+Epoch 10 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 83
+Evaluating network accuracy on test set...
+93.5
+Epoch 10 | Batch 600/1875 processed.
+Epoch 10 | Batch 700/1875 processed.
+Epoch 10 | Batch 800/1875 processed.
+Epoch 10 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 96
+Evaluating network accuracy on test set...
+93.60000000000001
+Epoch 10 | Batch 900/1875 processed.
+Epoch 10 | Batch 1000/1875 processed.
+Epoch 10 | Batch 1100/1875 processed.
+Epoch 10 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 83
+Evaluating network accuracy on test set...
+92.60000000000001
+Epoch 10 | Batch 1200/1875 processed.
+Epoch 10 | Batch 1300/1875 processed.
+Epoch 10 | Batch 1400/1875 processed.
+Epoch 10 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 80
+Evaluating network accuracy on test set...
+93.8
+Epoch 10 | Batch 1500/1875 processed.
+Epoch 10 | Batch 1600/1875 processed.
+Epoch 10 | Batch 1700/1875 processed.
+Epoch 10 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 73
+Evaluating network accuracy on test set...
+94.39999999999999
+Epoch 10 | Batch 1800/1875 processed.
+Epoch 10 finished in 42.4 min
+Epoch 11 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 71
+Evaluating network accuracy on test set...
+93.8
+Epoch 11 | Batch 0/1875 processed.
+Epoch 11 | Batch 100/1875 processed.
+Epoch 11 | Batch 200/1875 processed.
+Epoch 11 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 57
+Evaluating network accuracy on test set...
+94.19999999999999
+Epoch 11 | Batch 300/1875 processed.
+Epoch 11 | Batch 400/1875 processed.
+Epoch 11 | Batch 500/1875 processed.
+Epoch 11 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 92
+Evaluating network accuracy on test set...
+93.30000000000001
+Epoch 11 | Batch 600/1875 processed.
+Epoch 11 | Batch 700/1875 processed.
+Epoch 11 | Batch 800/1875 processed.
+Epoch 11 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 70
+Evaluating network accuracy on test set...
+93.10000000000001
+Epoch 11 | Batch 900/1875 processed.
+Epoch 11 | Batch 1000/1875 processed.
+Epoch 11 | Batch 1100/1875 processed.
+Epoch 11 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 73
+Evaluating network accuracy on test set...
+93.0
+Epoch 11 | Batch 1200/1875 processed.
+Epoch 11 | Batch 1300/1875 processed.
+Epoch 11 | Batch 1400/1875 processed.
+Epoch 11 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 63
+Evaluating network accuracy on test set...
+94.1
+Epoch 11 | Batch 1500/1875 processed.
+Epoch 11 | Batch 1600/1875 processed.
+Epoch 11 | Batch 1700/1875 processed.
+Epoch 11 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 67
+Evaluating network accuracy on test set...
+94.3
+Epoch 11 | Batch 1800/1875 processed.
+Epoch 11 finished in 42.4 min
+Epoch 12 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 69
+Evaluating network accuracy on test set...
+94.0
+Epoch 12 | Batch 0/1875 processed.
+Epoch 12 | Batch 100/1875 processed.
+Epoch 12 | Batch 200/1875 processed.
+Epoch 12 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 75
+Evaluating network accuracy on test set...
+95.0
+Epoch 12 | Batch 300/1875 processed.
+Epoch 12 | Batch 400/1875 processed.
+Epoch 12 | Batch 500/1875 processed.
+Epoch 12 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 85
+Evaluating network accuracy on test set...
+94.3
+Epoch 12 | Batch 600/1875 processed.
+Epoch 12 | Batch 700/1875 processed.
+Epoch 12 | Batch 800/1875 processed.
+Epoch 12 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 81
+Evaluating network accuracy on test set...
+94.0
+Epoch 12 | Batch 900/1875 processed.
+Epoch 12 | Batch 1000/1875 processed.
+Epoch 12 | Batch 1100/1875 processed.
+Epoch 12 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 81
+Evaluating network accuracy on test set...
+94.6
+Epoch 12 | Batch 1200/1875 processed.
+Epoch 12 | Batch 1300/1875 processed.
+Epoch 12 | Batch 1400/1875 processed.
+Epoch 12 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 82
+Evaluating network accuracy on test set...
+94.39999999999999
+Epoch 12 | Batch 1500/1875 processed.
+Epoch 12 | Batch 1600/1875 processed.
+Epoch 12 | Batch 1700/1875 processed.
+Epoch 12 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 67
+Evaluating network accuracy on test set...
+94.39999999999999
+Epoch 12 | Batch 1800/1875 processed.
+Epoch 12 finished in 42.3 min
+Epoch 13 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 71
+Evaluating network accuracy on test set...
+94.89999999999999
+Epoch 13 | Batch 0/1875 processed.
+Epoch 13 | Batch 100/1875 processed.
+Epoch 13 | Batch 200/1875 processed.
+Epoch 13 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 66
+Evaluating network accuracy on test set...
+94.19999999999999
+Epoch 13 | Batch 300/1875 processed.
+Epoch 13 | Batch 400/1875 processed.
+Epoch 13 | Batch 500/1875 processed.
+Epoch 13 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 86
+Evaluating network accuracy on test set...
+93.7
+Epoch 13 | Batch 600/1875 processed.
+Epoch 13 | Batch 700/1875 processed.
+Epoch 13 | Batch 800/1875 processed.
+Epoch 13 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 87
+Evaluating network accuracy on test set...
+93.5
+Epoch 13 | Batch 900/1875 processed.
+Epoch 13 | Batch 1000/1875 processed.
+Epoch 13 | Batch 1100/1875 processed.
+Epoch 13 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 73
+Evaluating network accuracy on test set...
+94.0
+Epoch 13 | Batch 1200/1875 processed.
+Epoch 13 | Batch 1300/1875 processed.
+Epoch 13 | Batch 1400/1875 processed.
+Epoch 13 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 78
+Evaluating network accuracy on test set...
+95.19999999999999
+Epoch 13 | Batch 1500/1875 processed.
+Epoch 13 | Batch 1600/1875 processed.
+Epoch 13 | Batch 1700/1875 processed.
+Epoch 13 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 73
+Evaluating network accuracy on test set...
+94.0
+Epoch 13 | Batch 1800/1875 processed.
+Epoch 13 finished in 42.3 min
+Epoch 14 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 69
+Evaluating network accuracy on test set...
+94.69999999999999
+Epoch 14 | Batch 0/1875 processed.
+Epoch 14 | Batch 100/1875 processed.
+Epoch 14 | Batch 200/1875 processed.
+Epoch 14 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 69
+Evaluating network accuracy on test set...
+93.7
+Epoch 14 | Batch 300/1875 processed.
+Epoch 14 | Batch 400/1875 processed.
+Epoch 14 | Batch 500/1875 processed.
+Epoch 14 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 67
+Evaluating network accuracy on test set...
+94.1
+Epoch 14 | Batch 600/1875 processed.
+Epoch 14 | Batch 700/1875 processed.
+Epoch 14 | Batch 800/1875 processed.
+Epoch 14 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 65
+Evaluating network accuracy on test set...
+93.60000000000001
+Epoch 14 | Batch 900/1875 processed.
+Epoch 14 | Batch 1000/1875 processed.
+Epoch 14 | Batch 1100/1875 processed.
+Epoch 14 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 71
+Evaluating network accuracy on test set...
+94.1
+Epoch 14 | Batch 1200/1875 processed.
+Epoch 14 | Batch 1300/1875 processed.
+Epoch 14 | Batch 1400/1875 processed.
+Epoch 14 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 69
+Evaluating network accuracy on test set...
+94.1
+Epoch 14 | Batch 1500/1875 processed.
+Epoch 14 | Batch 1600/1875 processed.
+Epoch 14 | Batch 1700/1875 processed.
+Epoch 14 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 72
+Evaluating network accuracy on test set...
+94.5
+Epoch 14 | Batch 1800/1875 processed.
+Epoch 14 finished in 42.4 min
+Epoch 15 | Batch 0/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 69
+Evaluating network accuracy on test set...
+94.69999999999999
+Epoch 15 | Batch 0/1875 processed.
+Epoch 15 | Batch 100/1875 processed.
+Epoch 15 | Batch 200/1875 processed.
+Epoch 15 | Batch 300/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 68
+Evaluating network accuracy on test set...
+95.0
+Epoch 15 | Batch 300/1875 processed.
+Epoch 15 | Batch 400/1875 processed.
+Epoch 15 | Batch 500/1875 processed.
+Epoch 15 | Batch 600/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 75
+Evaluating network accuracy on test set...
+93.8
+Epoch 15 | Batch 600/1875 processed.
+Epoch 15 | Batch 700/1875 processed.
+Epoch 15 | Batch 800/1875 processed.
+Epoch 15 | Batch 900/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 86
+Evaluating network accuracy on test set...
+94.0
+Epoch 15 | Batch 900/1875 processed.
+Epoch 15 | Batch 1000/1875 processed.
+Epoch 15 | Batch 1100/1875 processed.
+Epoch 15 | Batch 1200/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 72
+Evaluating network accuracy on test set...
+94.1
+Epoch 15 | Batch 1200/1875 processed.
+Epoch 15 | Batch 1300/1875 processed.
+Epoch 15 | Batch 1400/1875 processed.
+Epoch 15 | Batch 1500/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 66
+Evaluating network accuracy on test set...
+93.7
+Epoch 15 | Batch 1500/1875 processed.
+Epoch 15 | Batch 1600/1875 processed.
+Epoch 15 | Batch 1700/1875 processed.
+Epoch 15 | Batch 1800/1875 | Estimating current accuracy...
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 77
+Evaluating network accuracy on test set...
+94.3
+Epoch 15 | Batch 1800/1875 processed.
+Epoch 15 finished in 42.4 min
+Training complete
+Extracting weights and thresholds after training...
+Final test: labels from 60000 training images, accuracy on 10000 test images
+Assigning class labels to neurons
+Neuron assignments complete
+Unassigned neurons: 4
+Evaluating network accuracy on test set...
+Final test accuracy: 95.32% on 10000 test images | unassigned neurons at the end: 4 of 6400
+run finished in 641.1 min | final test accuracy 95.32% | /home/csigrist_umass_edu/SNN/single_layer_improvements/results/03_6400n_k2_thetaplus0.5_decay/single_n6400_k2_tp0.5_ep15_seed0_20270101-233103
+end Sat Jan  2 10:12:10 UTC 2027
