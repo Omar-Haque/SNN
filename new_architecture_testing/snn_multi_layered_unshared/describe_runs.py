@@ -225,6 +225,14 @@ def describe(run: Path, jobs: dict, out_dir: str, logs: dict, live: dict | None 
               "- Per epoch: " + " · ".join(f"{e.mean():.1f}" for e in ep if len(e))]
     elif "final_accuracy" in d:
         L += [f"- Last 3 snapshots, held-out / shifted: {d['final_accuracy']:.1f} / {d['final_accuracy_shifted']:.1f} %"]
+    ft = d.get("final_test")   # NEW (--final-test)
+    if ft:
+        L += [f"- **Final test: {ft['accuracy']:.2f} % on {ft['test_images']:,} test images, {ft['accuracy_shifted']:.2f} % on the same images "
+              f"shifted by up to ±{d.get('shift', 2)} px** (± {ft['standard_error']:.2f} standard error); labels from {ft['assign_images']:,} "
+              f"training images; unassigned at the end: {ft['unassigned_neurons']:,} of {n2:,} output neurons",
+              "- Final test per digit (%): " + " · ".join(f"{c}: {x:.1f}" for c, x in enumerate(ft["per_class_accuracy"]))]
+        if ft.get("per_class_accuracy_shifted"):
+            L += ["- Final test per digit, shifted (%): " + " · ".join(f"{c}: {x:.1f}" for c, x in enumerate(ft["per_class_accuracy_shifted"]))]
     if not single and d.get("l1", {}).get("readout_accuracy_at_freeze") is not None:
         L += [f"- Layer 1 alone (end of stage A, as the output layer): {d['l1']['readout_accuracy_at_freeze']:.1f} / "
               f"{d['l1']['readout_accuracy_shifted_at_freeze']:.1f} %"]

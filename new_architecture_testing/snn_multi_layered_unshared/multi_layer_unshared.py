@@ -882,7 +882,8 @@ def calibrate_layer2(model: TwoLayerNetwork, loader: DataLoader, device: torch.d
 # =====================================================================================================================
 # Stage B: train layer 2 (the test4 measurement set, single i.i.d. stream) + the shifted evaluation
 # =====================================================================================================================
-def train_layer2(model: TwoLayerNetwork, train_loader, assign_loader, eval_loader, shifted_loader, device, cfg: dict, run_dir: Path, l1_hist: dict | None):
+def train_layer2(model: TwoLayerNetwork, train_loader, assign_loader, eval_loader, shifted_loader, device, cfg: dict, run_dir: Path, l1_hist: dict | None,
+                 final_loaders=None):   # NEW (--final-test): (labelling loader, test loader, shifted test loader) or None
     # Stage B: train layer 2 for num_epochs passes over the 60,000 training images, layer 1 frozen, and take the test4
     # snapshot set every snapshot_interval batches. Writes run.npz, run.json and the figures into run_dir.
     n = model.num_neurons; num_epochs, num_steps, snapshot_interval = cfg["num_epochs"], cfg["num_steps"], cfg["snapshot_interval"]
@@ -976,6 +977,27 @@ def train_layer2(model: TwoLayerNetwork, train_loader, assign_loader, eval_loade
     })
     if out["l1"] is not None and l1_hist is not None and l1_hist.get("acc"):   # layer 1's own accuracy at the freeze point
         out["l1"]["readout_accuracy_at_freeze"] = l1_hist["acc"][-1]; out["l1"]["readout_accuracy_shifted_at_freeze"] = l1_hist["acc_shifted"][-1]
+    # NEW (--final-test): learning off, every output neuron labelled from the final labelling images, then all final test images
+    # scored, unshifted and shifted by up to --shift px with the same labels (the single-layer script's final test)
+    final_labels = None
+    if final_loaders is not None:
+        t_ft = time.time()
+        fa_loader, ft_loader, fs_loader = final_loaders
+        print(f"final test: labels from {len(fa_loader.dataset)} training images, accuracy on {len(ft_loader.dataset)} test images (and shifted)")
+        labels_f = assign_neuron_labels(model, fa_loader, device, num_steps)
+        acc_f, cm_f = evaluate_network(model, ft_loader, labels_f, device, num_steps, return_matrix=True)   # type: ignore
+        acc_fs, cm_fs = evaluate_network(model, fs_loader, labels_f, device, num_steps, return_matrix=True) if fs_loader is not None else (float("nan"), None)   # type: ignore
+        final_labels = labels_f.cpu().numpy()
+        pf = float(acc_f) / 100.0; nt = len(ft_loader.dataset)
+        out["final_test"] = {"accuracy": float(acc_f), "accuracy_shifted": float(acc_fs), "assign_images": len(fa_loader.dataset), "test_images": nt,
+                             "standard_error": float(100.0 * np.sqrt(max(pf * (1.0 - pf), 0.0) / max(nt, 1))),
+                             "unassigned_neurons": int((final_labels < 0).sum()),
+                             "per_class_accuracy": [float(100.0 * cm_f[c, c] / max(cm_f[c].sum(), 1)) for c in range(10)],
+                             "per_class_accuracy_shifted": [float(100.0 * cm_fs[c, c] / max(cm_fs[c].sum(), 1)) for c in range(10)] if cm_fs is not None else None,
+                             "neurons_per_class": [int((final_labels == c).sum()) for c in range(10)], "confusion": np.asarray(cm_f).tolist(),
+                             "confusion_shifted": np.asarray(cm_fs).tolist() if cm_fs is not None else None, "minutes": (time.time() - t_ft) / 60}
+        out["minutes"] = (time.time() - t0) / 60
+        print(f"final test: {acc_f:.2f}% | shifted {acc_fs:.2f}% | unassigned neurons {out['final_test']['unassigned_neurons']} of {n}")
     empty = np.zeros(0, dtype=np.float32)
     npz = dict(points=np.array(P), accuracy=np.array(A), accuracy_shifted=np.array(S),
                cooper_points=empty, cooper_all=empty, cooper_proportion=empty,
@@ -1000,6 +1022,7 @@ def train_layer2(model: TwoLayerNetwork, train_loader, assign_loader, eval_loade
         npz.update(l1_acc_points=np.array(l1_hist.get("acc_points", [])), l1_accuracy=np.array(l1_hist.get("acc", [])),
                    l1_accuracy_shifted=np.array(l1_hist.get("acc_shifted", [])))
     # run.npz holds every array, run.json the config plus the summary numbers; then the F-figures are drawn
+    if final_labels is not None: npz["final_labels"] = final_labels   # NEW (--final-test): each output neuron's final label (-1 = none)
     np.savez(run_dir / "run.npz", **npz)
     (run_dir / "run.json").write_text(json.dumps(out, indent=2))
     make_run_figures(run_dir)
@@ -1055,6 +1078,11 @@ def main() -> None:
     # ---- run control ----
     p.add_argument("--epochs", type=int, default=2); p.add_argument("--shift", type=int, default=2, help="max |dx|,|dy| of the shifted test set (0 = none)")
     p.add_argument("--seed", type=int, default=0); p.add_argument("--steps", type=int, default=350); p.add_argument("--snapshot-interval", type=int, default=100)
+    # NEW (2027-01-02): the final test, as the single-layer script scores it (labels from all 60,000 training images, all 10,000
+    # test images, and the same test images shifted by up to --shift px)
+    p.add_argument("--final-test", action="store_true", help="after training: label the output neurons from --final-assign-images training images, then score --final-test-images test images, unshifted and shifted by up to --shift px")
+    p.add_argument("--final-assign-images", type=int, default=60000, help="training images used to label the output neurons in the final test")
+    p.add_argument("--final-test-images", type=int, default=10000, help="test images scored in the final test (each also shifted by up to --shift px)")
     p.add_argument("--tag", default=""); p.add_argument("--smoke", action="store_true"); p.add_argument("--replot", default=None, metavar="RUN_DIR")
     p.add_argument("--dataset", choices=["mnist", "fmnist"], default="mnist", help="mnist, or fmnist = Fashion-MNIST (same format; "
                    "downloaded to <repo>/data on first use)")
@@ -1091,6 +1119,15 @@ def main() -> None:
     l1_loader = DataLoader(train_subset, batch_size=32, shuffle=True, generator=torch.Generator().manual_seed(args.seed + 1000))
     assign_loader = DataLoader(assign_subset, batch_size=assign_bs, shuffle=False); eval_loader = DataLoader(eval_subset, batch_size=eval_bs, shuffle=False)
     shifted_loader = DataLoader(shifted_test_set(n_shift, args.shift, dataset=test_ds), batch_size=eval_bs, shuffle=False) if args.shift > 0 else None
+    # NEW (--final-test): labels from the first --final-assign-images training images; accuracy on the first --final-test-images
+    # test images and on the same images shifted by up to --shift px (the first 1,000 get the same shifts as the snapshots').
+    # --smoke: 256 labelling / 128 test images.
+    final_loaders = None
+    if args.final_test:
+        n_fa, n_ft = (256, 128) if args.smoke else (args.final_assign_images, args.final_test_images)
+        final_loaders = (DataLoader(Subset(train_ds, range(0, n_fa)), batch_size=assign_bs, shuffle=False),
+                         DataLoader(Subset(test_ds, range(0, n_ft)), batch_size=eval_bs, shuffle=False),
+                         DataLoader(shifted_test_set(n_ft, args.shift, dataset=test_ds), batch_size=eval_bs, shuffle=False) if args.shift > 0 else None)
 
     # ---- build ----
     # --no-l1: the single-layer reference, i.e. the base network (784 inputs, row sum 78.4, w_max 1.0) with this script's
@@ -1174,7 +1211,7 @@ def main() -> None:
         cfg.update(cal); cfg["l2_norm"] = model.l2.w_norm; cfg["l2_wmax"] = model.l2.w_max
         (run_dir / "run.json").write_text(json.dumps(cfg, indent=2))
     # stage B (for --no-l1, the whole run)
-    train_layer2(model, train_loader, assign_loader, eval_loader, shifted_loader, device, cfg, run_dir, l1_hist)
+    train_layer2(model, train_loader, assign_loader, eval_loader, shifted_loader, device, cfg, run_dir, l1_hist, final_loaders=final_loaders)
 
 
 if __name__ == "__main__":

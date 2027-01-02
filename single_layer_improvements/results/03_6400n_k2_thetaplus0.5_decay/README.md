@@ -36,5 +36,25 @@ subplot per neuron would take matplotlib very long). Expected run time: ~40–50
 - **θ at the end** and the snapshot curve: does accuracy level off, and after how many epochs?
 - **Time per epoch**, for sizing later 6,400-neuron batches.
 
-## Results
-(to be filled in when the runs finish)
+## Results (Unity, 2027-01-01–02, GTX 1080 Ti: 42 min per epoch, ~10.7 h per run)
+
+| job | θ decay | **final test** | recruitment ended | untrained · unassigned at the end | θ median at the end | snapshots ≥ 90 % · ≥ 93 % from |
+|---|---|---|---|---|---|---|
+| `s3_64a` | script's (~914k images) | **95.32 %** (± 0.21) | 332,800 images (epoch 5.5) | 0 · 4 | 84.8 mV | 130k · 358k images |
+| `s3_64b` | τ = 400k images | 95.27 % (± 0.21) | 473,600 (epoch 7.9; ≤ 64 left from 234k) | 0 · 4 | 61.5 mV | 178k · 439k |
+| `s3_64c` | τ = 100k images | 94.09 % (± 0.24) | never (68 left) | 68 · 110 | 29.7 mV | 218k · 358k |
+
+Snapshots per epoch (20,000 labelling / 1,000 test images), `s3_64a`: 69.4 · 86.5 · 90.1 · 91.0 · 91.9 · 92.3 · 92.8 · 92.9 · 93.3 ·
+93.5 · 93.7 · 94.4 · 94.2 · 94.1 · 94.2.
+
+- **95 % reached with one layer: 95.32 %** on the 10,000 test images (`s3_64a`: 6,400 neurons, k = 2, θ⁺ 0.5, the script's decay,
+  15 epochs), against Diehl & Cook's 95.0 % at the same size. τ = 400k gives the same (95.27 %; the two differ by less than the
+  noise of either).
+- **τ = 100k is too fast at 6,400 neurons, as the two-layer rule predicted** (best τ ≈ 110–125 × N/k images, ~400k here):
+  68 neurons never trained and 110 never fire on the labelling images, and the final test is 1.2 points lower.
+- **Recruitment takes about four times as long as at 1,600 neurons**: it ends at 333,000 images with the script's decay, against
+  77,000 at 1,600 (batch 2, same setting). With τ = 400k the last ~64 neurons trickle in until 474,000.
+- **Accuracy levels off after ~12 epochs**: the snapshots reach 94.4 % in epoch 12 and stay at 94.1–94.2 % after it.
+- Every neuron of the two good runs is used: 4 of 6,400 unassigned at the end.
+
+One seed per run.

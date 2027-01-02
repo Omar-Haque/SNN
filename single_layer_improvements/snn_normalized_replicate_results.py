@@ -42,6 +42,7 @@ _parser.add_argument("--max-batches", type=int, default=None, help="stop each ep
 _parser.add_argument("--k", type=int, default=None, help="k winners per image: no inhibition until k neurons have fired for an image, winners never inhibit each other, then every other neuron is silenced (default: off, as before)")
 _parser.add_argument("--theta-plus", type=float, default=None, help="theta_plus: theta rises theta_plus / 16 mV per spike (default: the 0.05 set in excitatory_neurons)")
 _parser.add_argument("--theta-tau", type=float, default=None, help="theta decay time constant in TRAINING IMAGES, e.g. 100000 (default: the 1e7 steps set in excitatory_neurons, ~914,000 images at batches of 32)")
+_parser.add_argument("--shift", type=int, default=2, help="max |dx|, |dy| in pixels of the shifted test images (snapshots and final test; 0 = none), as in the two-layer script")
 _parser.add_argument("--window-interval", type=int, default=100, help="batches per window of the hijacking diagnostics (100 = 3,200 images, as in hypo_1)")
 _parser.add_argument("--no-hijack-plots", action="store_true", help="skip the hijacking diagnostics and their figures")
 _parser.add_argument("--smoke", action="store_true", help="tiny check run: 1 epoch of 3 batches, 64-image snapshots, a 256-image final test, into results/smoke_tests")
@@ -80,6 +81,22 @@ assign_subset = torch.utils.data.Subset(train_dataset, range(0, ARGS.assign_imag
 eval_subset   = torch.utils.data.Subset(test_dataset, range(0, ARGS.eval_images))      # NEW: --eval-images (default 1000)
 snapshot_assign_loader = DataLoader(assign_subset, batch_size=512, shuffle=False)
 snapshot_eval_loader   = DataLoader(eval_subset, batch_size=512, shuffle=False)
+
+# NEW (2027-01-02): shifted test images, exactly as the two-layer script makes them (multi_layer_unshared.shifted_test_set): the
+# first n test images, each translated by a fixed random (dx, dy) in [-shift, shift]^2 with zero fill, seed 1234, so both scripts
+# score the same shifted digits. The snapshots use the first --eval-images of them, the final test all --final-test-images.
+def shifted_test_set(n: int, shift: int, seed: int = 1234) -> torch.utils.data.TensorDataset:
+    g = np.random.default_rng(seed)
+    imgs = torch.stack([test_dataset[i][0] for i in range(n)])             # (n, 1, 28, 28)
+    labels = torch.tensor([int(test_dataset[i][1]) for i in range(n)])
+    out = torch.zeros_like(imgs)
+    for i in range(n):
+        dx, dy = int(g.integers(-shift, shift + 1)), int(g.integers(-shift, shift + 1))
+        ys, ye = max(0, dy), min(28, 28 + dy); xs, xe = max(0, dx), min(28, 28 + dx)
+        out[i, 0, ys:ye, xs:xe] = imgs[i, 0, ys - dy:ye - dy, xs - dx:xe - dx]
+    return torch.utils.data.TensorDataset(out, labels)
+
+snapshot_shifted_loader = DataLoader(shifted_test_set(ARGS.eval_images, ARGS.shift), batch_size=512, shuffle=False) if ARGS.shift > 0 else None
 
 # EXCITATORY NEURONS
 # Excitatory neurons are an entire class, but inhibitory neurons can be simulated using matrices.
@@ -606,6 +623,7 @@ def train(
     train_start = time.time()
     epoch_seconds: list = []
     unassigned_history: list = []   # NEW: neurons without a label at each snapshot
+    shifted_history: list = []      # NEW: accuracy on the snapshot test images shifted by up to --shift px, same labels
 
     # NEW (hijacking diagnostics: the measurements of accuracy_spike_hypothesis_testing/.../hypo_1). A "window" is
     # window_interval training batches (100 = 3,200 images). At the end of each window: every neuron's spikes during it
@@ -750,6 +768,8 @@ def train(
                 points_history.append(total_points_processed)
                 accuracy_history.append(snapshot_acc)
                 unassigned_history.append(int((temp_labels == -1).sum().item()))  # NEW: neurons with no label at this snapshot
+                if snapshot_shifted_loader is not None:   # NEW: the same test images shifted by up to --shift px, same labels
+                    shifted_history.append(float(evaluate_network(model, snapshot_shifted_loader, temp_labels, device, num_steps, return_matrix=False)))
         
             if batch_idx % 100 == 0:
                 print(f"Epoch {epoch+1} | Batch {batch_idx}/{len(train_loader)} processed.")
@@ -766,6 +786,8 @@ def train(
         plt.plot(cooper_points_history, cooper_all_history, linestyle='-', color='tab:gray', linewidth=1, alpha=0.8, label=f'BindsNET "all" (training window of {cooper_update_interval})')
         plt.plot(cooper_points_history, cooper_proportion_history, linestyle='-', color='tab:orange', linewidth=1, alpha=0.8, label=f'BindsNET "proportion" (training window of {cooper_update_interval})')
         plt.plot(points_history, accuracy_history, linestyle='-', color='blue', linewidth=2, label=f'Held-out (assign on {len(snapshot_assign_loader.dataset):,} train, score {len(snapshot_eval_loader.dataset):,} test)')  # NEW: the actual sizes (were fixed at 2k / 1k)
+        if shifted_history:   # NEW: the same snapshots on the shifted test images
+            plt.plot(points_history, shifted_history, linestyle='-', color='tab:cyan', linewidth=1.5, label=f'Held-out, shifted by up to ±{ARGS.shift} px')
         plt.title(f"Accuracy Curve ({model.num_neurons} Neurons) | {run_tag}", fontsize=11)
         plt.xlabel("Number of Training Points Processed")
         plt.ylabel("Accuracy (%)")
@@ -823,7 +845,7 @@ def train(
     HISTORY.update(points=points_history, accuracy=accuracy_history, cooper_points=cooper_points_history,
                    cooper_all=cooper_all_history, cooper_proportion=cooper_proportion_history,
                    cooper_update_interval=cooper_update_interval, epoch_seconds=epoch_seconds,
-                   images_seen=total_points_processed, unassigned=unassigned_history)
+                   images_seen=total_points_processed, unassigned=unassigned_history, shifted=shifted_history)
     if hijack_diagnostics:
         if not hw_list and hw_best is not None:   # no hijacker window after the watch points: show the clearest one seen
             hw_list = [hw_best]
@@ -992,14 +1014,21 @@ def final_test(model: DiehlAndCookNetwork, device: torch.device, num_steps: int,
     full_test_loader = DataLoader(torch.utils.data.Subset(test_dataset, range(0, n_test)), batch_size=512, shuffle=False)
     labels = assign_neuron_labels(model, assign_loader, device, num_steps)
     acc, conf = evaluate_network(model, full_test_loader, labels, device, num_steps, return_matrix=True)  # type: ignore
+    acc_s, conf_s = float("nan"), None
+    if ARGS.shift > 0:   # NEW: the same test images shifted by up to --shift px, scored with the same labels
+        shifted_loader = DataLoader(shifted_test_set(n_test, ARGS.shift), batch_size=512, shuffle=False)
+        acc_s, conf_s = evaluate_network(model, shifted_loader, labels, device, num_steps, return_matrix=True)  # type: ignore
     visualize_confusion_matrix(conf, HISTORY.get("images_seen", 0))
     lab = labels.cpu().numpy()
     p = acc / 100.0
-    print(f"Final test accuracy: {acc:.2f}% on {n_test} test images | unassigned neurons at the end: {int((lab < 0).sum())} of {len(lab)}")
+    print(f"Final test accuracy: {acc:.2f}% on {n_test} test images (shifted ±{ARGS.shift} px: {acc_s:.2f}%) | unassigned neurons at the end: {int((lab < 0).sum())} of {len(lab)}")
     return ({"accuracy": float(acc), "assign_images": n_assign, "test_images": n_test,
              "standard_error": float(100.0 * math.sqrt(max(p * (1.0 - p), 0.0) / max(n_test, 1))),
              "labelled_neurons": int((lab >= 0).sum()), "unassigned_neurons": int((lab < 0).sum()), "neurons_per_class": [int((lab == c).sum()) for c in range(10)],
              "per_class_accuracy": [float(100.0 * conf[c, c] / max(conf[c].sum(), 1)) for c in range(10)],
+             "accuracy_shifted": float(acc_s), "shift": ARGS.shift,
+             "per_class_accuracy_shifted": [float(100.0 * conf_s[c, c] / max(conf_s[c].sum(), 1)) for c in range(10)] if conf_s is not None else None,
+             "confusion_shifted": conf_s.tolist() if conf_s is not None else None,
              "confusion": conf.tolist()}, lab)
 
 def _settings(model: DiehlAndCookNetwork) -> dict:
@@ -1053,9 +1082,10 @@ def write_run_readme(run_dir: Path, info: dict) -> None:
                  f"lr+ {s['lr_plus']:g}, lr− {s['lr_minus']:g}; traces τ {s['trace_tau_ms']:.0f} ms"),
         ("training", f"{a['epochs']} epoch{'s' if a['epochs'] != 1 else ''}, batches of {s['batch_size']} images run in parallel (one set of weights; updates averaged over the batch)"),
         ("scoring during training", f"every {a['snapshot_interval']} batches ({a['snapshot_interval'] * s['batch_size']:,} images): learning off, "
-                                    f"neurons labelled from training images 0–{a['assign_images'] - 1:,}, accuracy on test images 0–{a['eval_images'] - 1:,}"),
+                                    f"neurons labelled from training images 0–{a['assign_images'] - 1:,}, accuracy on test images 0–{a['eval_images'] - 1:,}"
+                                    + (f" and on the same images shifted by up to ±{a.get('shift', 2)} px" if a.get("shift") else "")),
         ("final test", (f"learning off: neurons labelled from training images 0–{f['assign_images'] - 1:,}, accuracy on test images "
-                        f"0–{f['test_images'] - 1:,}") if f else "not run (`--final-test` not given)"),
+                        f"0–{f['test_images'] - 1:,}" + (f" and on the same images shifted by up to ±{f['shift']} px" if f.get("shift") else "")) if f else "not run (`--final-test` not given)"),
     ]
     L += [f"| {k} | {v} |" for k, v in rows]
     L.append(f"\nFixed in the code for every run: leaky integrate-and-fire neurons (rest and reset {s['E_rest_mV']:g} mV, τ_m "
@@ -1065,16 +1095,19 @@ def write_run_readme(run_dir: Path, info: dict) -> None:
              "neurons fire the most spikes in total.\n")
     L.append("## Results\n")
     if f:
-        L.append(f"- **Final test: {f['accuracy']:.2f} % on {f['test_images']:,} test images** (± {f['standard_error']:.2f} standard error); "
+        L.append(f"- **Final test: {f['accuracy']:.2f} % on {f['test_images']:,} test images" + (f", {f['accuracy_shifted']:.2f} % on the same images shifted by up to ±{f['shift']} px" if f.get("accuracy_shifted") == f.get("accuracy_shifted") and f.get("accuracy_shifted") is not None else "") + f"** (± {f['standard_error']:.2f} standard error); "
                  f"labels from {f['assign_images']:,} training images, on which {f['labelled_neurons']:,} of {s['neurons']:,} neurons fired")
         L.append("- Per digit (%): " + " · ".join(f"{c}: {x:.1f}" for c, x in enumerate(f["per_class_accuracy"])))
+        if f.get("per_class_accuracy_shifted"):
+            L.append("- Per digit, shifted (%): " + " · ".join(f"{c}: {x:.1f}" for c, x in enumerate(f["per_class_accuracy_shifted"])))
         L.append("- Neurons per label: " + " · ".join(f"{c}: {n}" for c, n in enumerate(f["neurons_per_class"])))
     if h.get("accuracy"):
         ep, acc = by_epoch(h["points"], h["accuracy"])
         last3 = acc[ep > a["epochs"] - 3]
         per_ep = [acc[ep == e].mean() for e in range(1, a["epochs"] + 1) if (ep == e).any()]
         L.append(f"- Snapshots during training ({a['assign_images']:,} labelling / {a['eval_images']:,} test images): mean of the last "
-                 f"3 epochs {last3.mean():.1f} %, best {acc.max():.1f} %, last {acc[-1]:.1f} %")
+                 f"3 epochs {last3.mean():.1f} %, best {acc.max():.1f} %, last {acc[-1]:.1f} %"
+                 + (f"; shifted ±{a.get('shift', 2)} px: mean of the last 3 epochs {np.asarray(h['shifted'])[ep > a['epochs'] - 3].mean():.1f} %" if h.get("shifted") else ""))
         L.append("- Per epoch (mean of its snapshots): " + " · ".join(f"{x:.1f}" for x in per_ep))
     if h.get("cooper_all"):
         ep, al = by_epoch(h["cooper_points"], h["cooper_all"])
